@@ -51,7 +51,8 @@ export type FortuneType =
   | "yearly"
   | "compatibility"
   | "past_life"
-  | "yearly_2027";
+  | "yearly_2027"
+  | "love";
 export type RelationshipStatus =
   | "solo"
   | "dating"
@@ -239,7 +240,8 @@ export type PromoFortuneType =
   | "compatibility"
   | "face_spoiler"
   | "all"
-  | "yearly_2027";
+  | "yearly_2027"
+  | "love";
 
 export interface PromoCodeRow {
   id: string;
@@ -287,7 +289,8 @@ export type PromoUsageFortuneType =
   | "past_life"
   | "compatibility"
   | "face_spoiler"
-  | "yearly_2027";
+  | "yearly_2027"
+  | "love";
 
 export interface PromoCodeUsageRow {
   id: string;
@@ -351,7 +354,8 @@ export type ReviewFortuneType =
   | "yearly"
   | "past_life"
   | "compatibility"
-  | "yearly_2027";
+  | "yearly_2027"
+  | "love";
 
 export interface ReviewRow {
   id: string;
@@ -394,7 +398,8 @@ export type FollowUpFortuneType =
   | "yearly"
   | "past_life"
   | "compatibility"
-  | "yearly_2027";
+  | "yearly_2027"
+  | "love";
 
 export interface FollowUpQuestionRow {
   id: string;

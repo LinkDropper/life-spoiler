@@ -15,6 +15,7 @@ const VALID_TYPES: FortuneType[] = [
   "compatibility",
   "past_life",
   "yearly_2027",
+  "love",
 ];
 
 const isFortuneType = (value: string | null): value is FortuneType =>

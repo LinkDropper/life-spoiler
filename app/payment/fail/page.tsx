@@ -22,6 +22,8 @@ function PaymentFailContent() {
     | "lifetime"
     | "compatibility"
     | "yearly_2027"
+    | "past_life"
+    | "love"
     | null;
 
   const handleRetry = () => {
@@ -36,6 +38,8 @@ function PaymentFailContent() {
     if (profileId && fortuneType) {
       if (fortuneType === "compatibility") {
         router.push(`/compatibility/${profileId}/fortune/preview`);
+      } else if (fortuneType === "past_life") {
+        router.push(`/fortune/past-life/preview/${profileId}`);
       } else {
         router.push(`/fortune/${fortuneType}/preview/${profileId}`);
       }

@@ -18,6 +18,7 @@ const PAID_FORTUNE_TYPES = [
   "yearly",
   "yearly_2027",
   "past_life",
+  "love",
 ] as const;
 
 const countPaidFortunes = (profile: ProfileWithFortunes): number =>

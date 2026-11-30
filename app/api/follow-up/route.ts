@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { AIError } from "@/libs/services/ai/errors";
 import { generateFollowUpAnswer } from "@/libs/services/ai/follow-up-interpreter";
 import { createAuthClient } from "@/libs/supabase";
+import type { LoveFortuneData } from "@/libs/supabase";
 
 import type {
   FollowUpFortuneType,
@@ -20,7 +21,29 @@ const VALID_FORTUNE_TYPES: ReadonlySet<FollowUpFortuneType> = new Set([
   "past_life",
   "compatibility",
   "yearly_2027",
+  "love",
 ]);
+
+/**
+ * 연애 운세 추가 질문에 넘길 결과. 저장 데이터에는 원본 명반·재료표가 들어 있어 통째로
+ * 넘기면 길고, 별·궁 이름이 답에 새어 나온다. 화면에 나간 내용과 엔진이 정한 값만 넘긴다.
+ */
+const toLoveFollowUpContext = (data: LoveFortuneData) => {
+  const { sheet, frame, sections } = data.interpretation;
+  return {
+    relationshipStatus: data.relationshipStatus,
+    frame,
+    loveType: { name: sheet.type.name, line: sheet.type.line },
+    idealType: sheet.idealType?.name,
+    attract: sheet.attract?.title,
+    lasting: sheet.lasting?.title,
+    seasons: sheet.timeline.years
+      .filter((y) => y.kind !== "none")
+      .map((y) => ({ year: y.year, kind: y.kind, stars: y.stars })),
+    placeTypes: sheet.places.map((p) => p.place),
+    sections,
+  };
+};
 
 const MIN_QUESTION_LENGTH = 2;
 const MAX_QUESTION_LENGTH = 200;
@@ -182,7 +205,10 @@ const resolveTarget = async (params: {
     target: {
       fortuneId: fortune.id,
       pairId: null,
-      fortuneResult: fortune.result,
+      fortuneResult:
+        fortuneType === "love"
+          ? toLoveFollowUpContext(fortune.result as LoveFortuneData)
+          : fortune.result,
       birthDate,
       currentAge,
     },
