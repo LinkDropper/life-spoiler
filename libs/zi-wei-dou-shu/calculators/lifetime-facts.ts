@@ -845,13 +845,12 @@ export interface LifetimeFactSheetOptions {
   currentYear: number;
 }
 
-export const buildLifetimeFactSheet = (
+/** 섹션별 주장만 계산한다 (대운·시기 없이). 연애 운세가 성격 재료로 쓴다 */
+export const buildLifetimeClaims = (
   chart: ZiweiChart,
-  dayun: DayunResult,
-  { birthYear, currentYear }: LifetimeFactSheetOptions
-): LifetimeFactSheet => {
-  const starPalace = buildStarPalaceMap(chart.palaces);
-  const claims = assignClaims(
+  starPalace = buildStarPalaceMap(chart.palaces)
+): Record<FactSection, FortuneClaim[]> =>
+  assignClaims(
     [
       ...collectBirthSihuaClaims(chart, starPalace),
       ...collectFlyingClaims(chart, starPalace),
@@ -859,6 +858,14 @@ export const buildLifetimeFactSheet = (
     ],
     [...collectFallbackClaims(chart), ...collectLoveClaims(chart)]
   );
+
+export const buildLifetimeFactSheet = (
+  chart: ZiweiChart,
+  dayun: DayunResult,
+  { birthYear, currentYear }: LifetimeFactSheetOptions
+): LifetimeFactSheet => {
+  const starPalace = buildStarPalaceMap(chart.palaces);
+  const claims = buildLifetimeClaims(chart, starPalace);
 
   const decades = calculateDecadeFacts(dayun, starPalace);
 

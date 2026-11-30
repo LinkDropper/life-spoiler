@@ -32,6 +32,226 @@ export const LOVE_LABELS: Record<MainStarName, string> = {
   파군: "시작은 불꽃, 그다음은 매번 새로 쓰는 사람",
 };
 
+export interface LoveType {
+  /** 도감 번호 (1~14) */
+  no: number;
+  /** 화면·공유 카드에 크게 나가는 유형명 */
+  name: string;
+  /** 유형명 아래 한 줄 */
+  line: string;
+  /** '#' 없이 적는다 */
+  tags: [string, string];
+  /** public/images/love/types/{image}.png */
+  image: string;
+}
+
+/**
+ * 연애 유형 14종 (명궁 주성 기준). 공유 카드·도감용 짧은 이름이다.
+ * LOVE_LABELS는 LLM이 본문에 쓰는 설명형 이름이라 따로 둔다.
+ */
+export const LOVE_TYPES: Record<MainStarName, LoveType> = {
+  자미: {
+    no: 1,
+    name: "자존심 만렙",
+    line: "져 주는 건 내 사전에 없음",
+    tags: ["먼저연락안함", "사과는네가"],
+    image: "jami",
+  },
+  천기: {
+    no: 2,
+    name: "답장 분석러",
+    line: "읽씹 1분에 시나리오 10개 씀",
+    tags: ["ㅇㅇ의뜻해석중", "보내기전3번수정"],
+    image: "cheongi",
+  },
+  태양: {
+    no: 3,
+    name: "비밀연애 불가",
+    line: "좋아하면 온 세상이 다 앎",
+    tags: ["프사부터바뀜", "친구들이먼저앎"],
+    image: "taeyang",
+  },
+  무곡: {
+    no: 4,
+    name: "사랑은 결제로",
+    line: "말로는 못 해도 카드는 긁음",
+    tags: ["표현대신선물", "밥값은내가"],
+    image: "mugok",
+  },
+  천동: {
+    no: 5,
+    name: "침대 데이트파",
+    line: '"나가자"는 말이 제일 무서움',
+    tags: ["집데이트최고", "약속취소환영"],
+    image: "cheondong",
+  },
+  염정: {
+    no: 6,
+    name: "질투 폭발형",
+    line: "좋아하면 올인, 질투도 풀파워",
+    tags: ["답장늦으면불안", "애매한건못참음"],
+    image: "yeomjeong",
+  },
+  천부: {
+    no: 7,
+    name: "뚝배기 연애",
+    line: "늦게 끓는데 한번 끓으면 안 식음",
+    tags: ["썸만석달", "한번빠지면끝까지"],
+    image: "cheonbu",
+  },
+  태음: {
+    no: 8,
+    name: "혼자 사랑꾼",
+    line: "속으로 고백 열 번, 실제론 0번",
+    tags: ["혼자설레고혼자끝냄", "일기장에만솔직"],
+    image: "taeeum",
+  },
+  탐랑: {
+    no: 9,
+    name: "썸 장인",
+    line: "썸은 많은데 연애는 왜 안 되지",
+    tags: ["썸만N번째", "눈빛으로시작"],
+    image: "tamrang",
+  },
+  거문: {
+    no: 10,
+    name: "따박따박 토론러",
+    line: "싸우면 이길 때까지 안 잠",
+    tags: ["일단얘기좀해", "논리로이김"],
+    image: "geomun",
+  },
+  천상: {
+    no: 11,
+    name: "프로 맞춰주기러",
+    line: '"괜찮아" 해 놓고 혼자 서운함',
+    tags: ["네가좋으면다좋아", "서운함은적립중"],
+    image: "cheonsang",
+  },
+  천량: {
+    no: 12,
+    name: "잔소리 보호자",
+    line: "연애하면 보호자 모드 켜짐",
+    tags: ["밥은먹었어", "걱정이취미"],
+    image: "cheonryang",
+  },
+  칠살: {
+    no: 13,
+    name: "직진 불도저",
+    line: "좋으면 그날 바로 고백함",
+    tags: ["썸은사치", "고민은3초"],
+    image: "chilsal",
+  },
+  파군: {
+    no: 14,
+    name: "금사빠 금사식",
+    line: "빠지는 것도 식는 것도 광속",
+    tags: ["시작은불꽃", "같은연애없음"],
+    image: "pagun",
+  },
+};
+
+export interface LoveTypeMatch {
+  good: MainStarName;
+  goodWhy: string;
+  bad: MainStarName;
+  badWhy: string;
+}
+
+/**
+ * 공유 카드의 잘 맞는 유형·안 맞는 유형 (ziwei-expert 초안, 2026-11-30).
+ * - good은 7쌍 완전 대칭. 근거: 동궁·짝별(자미탐랑, 일월, 동량, 무파 등), 오행 상생,
+ *   다가가는 속도·마음 표현의 보완.
+ * - bad는 비대칭. 근거: 오행 상극, 갈등 카드 조합(비난-방어, 비난-담쌓기 악순환), 속도 정면충돌.
+ * - 이유 문장은 관계의 엇갈림으로만 쓴다(상대 유형을 깎아내리지 않음).
+ * - 천동-천량은 오행상 토극수지만 동량 짝 전통과 역할 보완을 우선했다.
+ */
+export const LOVE_TYPE_MATCH: Record<MainStarName, LoveTypeMatch> = {
+  자미: {
+    good: "탐랑",
+    goodWhy: "먼저 다가와 주는 상대 덕에 내 자존심이 덜 다쳐요",
+    bad: "파군",
+    badWhy: "서로 양보 없이 주도권을 쥐려다 자꾸 엇갈려요",
+  },
+  천기: {
+    good: "염정",
+    goodWhy: "마음이 얼굴에 다 보이는 상대라 내 추측이 줄어요",
+    bad: "무곡",
+    badWhy: "둘 다 속마음을 아끼다 서로 마음을 놓치기 쉬워요",
+  },
+  태양: {
+    good: "태음",
+    goodWhy: "내가 드러내는 만큼 상대가 속으로 깊이 받아 줘요",
+    bad: "칠살",
+    badWhy: "둘 다 빠르게 밀고 가다 정면으로 부딪히기 쉬워요",
+  },
+  무곡: {
+    good: "파군",
+    goodWhy: "말수 적은 나를 상대가 새로운 재미로 이끌어 줘요",
+    bad: "염정",
+    badWhy: "표현을 바라는 쪽과 행동으로 보이는 쪽이 엇갈려요",
+  },
+  천동: {
+    good: "천량",
+    goodWhy: "느긋한 나를 상대가 알뜰하게 챙겨 줘서 편안해요",
+    bad: "거문",
+    badWhy: "한쪽은 따지고 다른 쪽은 피해서 대화가 자꾸 겉돌아요",
+  },
+  염정: {
+    good: "천기",
+    goodWhy: "내 감정이 클 때 상대가 차분히 생각하며 받아 줘요",
+    bad: "태양",
+    badWhy: "서로 마음을 크게 드러내다 불안이 커지기 쉬워요",
+  },
+  천부: {
+    good: "칠살",
+    goodWhy: "천천히 데워지는 나를 상대가 먼저 확 끌어 줘요",
+    bad: "탐랑",
+    badWhy: "안정을 바라는 쪽과 설렘을 바라는 쪽이 엇갈려요",
+  },
+  태음: {
+    good: "태양",
+    goodWhy: "말 못 하는 내 마음을 상대가 환하게 열어 줘요",
+    bad: "탐랑",
+    badWhy: "속으로 깊이 품는 쪽과 가볍게 다가가는 쪽이 엇갈려요",
+  },
+  탐랑: {
+    good: "자미",
+    goodWhy: "설렘만 좇는 나를 상대가 든든하게 붙잡아 줘요",
+    bad: "천량",
+    badWhy: "자유롭고 싶은 마음과 챙기려는 마음이 엇갈려요",
+  },
+  거문: {
+    good: "천상",
+    goodWhy: "따지는 나를 상대가 부드럽게 맞춰 주며 들어 줘요",
+    bad: "자미",
+    badWhy: "서로 먼저 물러서지 않아 말다툼이 길어지기 쉬워요",
+  },
+  천상: {
+    good: "거문",
+    goodWhy: "맞추느라 삼킨 내 말을 상대가 대신 꺼내 줘요",
+    bad: "천동",
+    badWhy: "서로 맞추다 결정은 아무도 못 해 관계가 겉돌아요",
+  },
+  천량: {
+    good: "천동",
+    goodWhy: "챙겨 주는 나를 상대가 편안하게 받아 줘서 좋아요",
+    bad: "파군",
+    badWhy: "챙기려는 마음과 바뀌고 싶은 마음이 서로 엇갈려요",
+  },
+  칠살: {
+    good: "천부",
+    goodWhy: "빠른 직진을 상대가 느긋하게 받아 줘서 균형이 잡혀요",
+    bad: "천기",
+    badWhy: "바로 움직이는 속도와 따져 보는 속도가 엇갈려요",
+  },
+  파군: {
+    good: "무곡",
+    goodWhy: "자꾸 바뀌는 내 기분을 상대가 묵직하게 잡아 줘요",
+    bad: "천부",
+    badWhy: "굳히려는 쪽과 새로 해 보려는 쪽이 자꾸 엇갈려요",
+  },
+};
+
 /** 다가가는 속도 (+ 빨리 빠짐 / - 천천히 데워짐) */
 export const SPEED_WEIGHT: Record<MainStarName, number> = {
   자미: -6,
@@ -226,3 +446,165 @@ export const SOME_TURN = {
   fast: "다음 약속의 날짜나 장소를 내가 정하지 말고 상대가 고를 틈을 남기기",
   slow: "헤어지기 전에 오늘 좋았던 점 하나를 그 자리에서 말로 꺼내기",
 } as const;
+
+/**
+ * 연애 유형 희소성: 명궁 주성 빈도(%). 1975~2010년생 모든 날짜 × 12시진 157,788개 명반 실측
+ * (scripts/fortune-quality/love-type-rarity.ts, 2026-11-30).
+ * 4%대 8종은 서로 0.2%p 안이라 "몇 번째로 흔한"은 쓰지 않고 비율만 보여 준다.
+ */
+export const LOVE_TYPE_RARITY: Record<MainStarName, number> = {
+  천기: 12.6,
+  태양: 12.4,
+  천동: 12.3,
+  자미: 9.8,
+  무곡: 9.7,
+  염정: 9.7,
+  천량: 4.3,
+  거문: 4.2,
+  칠살: 4.2,
+  파군: 4.2,
+  탐랑: 4.2,
+  천부: 4.2,
+  천상: 4.1,
+  태음: 4.1,
+};
+
+export interface PartnerLook {
+  /** 화면에 나가는 인상 키워드 3개 (얼굴형·눈매·표정·분위기만, 체형·피부색 없음) */
+  keywords: [string, string, string];
+  /** 이미지 프롬프트용 영어 키워드 */
+  prompt: string;
+  /** 원전 근거 한 줄 (화면 "이 얼굴의 근거"). 원전에 형모가 없는 별은 통설로 적는다 */
+  basis: string;
+}
+
+/**
+ * 운명의 상대 인상. 부처궁 주성(비면 대궁 차성) 기준. specs/love-fortune-v2.md 1-1 표.
+ * 원전의 별별 형모는 명궁(본인) 기준이고 부처궁(상대)으로 옮기는 건 후대 통설이다.
+ * 원전 "肥滿"은 체형이 아니라 "부드러운 윤곽"으로 옮겼다.
+ */
+export const PARTNER_LOOK: Record<MainStarName, PartnerLook> = {
+  자미: {
+    keywords: ["반듯한 자세", "차분한 눈빛", "단정한 차림"],
+    prompt:
+      "calm composed expression, upright posture, steady gaze, classic tidy style",
+    basis: "연인 자리의 별이 듬직하고 점잖은 인상의 별이에요",
+  },
+  천기: {
+    keywords: ["또렷한 눈매", "표정이 풍부한 얼굴", "가벼운 캐주얼"],
+    prompt: "quick bright eyes, expressive lively face, casual layered style",
+    basis: "연인 자리의 별이 눈빛이 빠르고 표정이 많은 인상의 별이에요",
+  },
+  태양: {
+    keywords: ["환한 얼굴", "시원한 웃음", "밝은 분위기"],
+    prompt: "open bright face, broad warm smile, radiant cheerful mood",
+    basis: "연인 자리의 별이 얼굴이 환하고 당당한 인상의 별이에요",
+  },
+  무곡: {
+    keywords: ["선이 또렷한 얼굴", "곧은 눈빛", "깔끔한 차림"],
+    prompt:
+      "clean defined facial lines, steady direct gaze, neat practical style",
+    basis: "연인 자리의 별이 단단하고 꾸밈없는 분위기의 별이에요",
+  },
+  천동: {
+    keywords: ["부드러운 얼굴선", "순한 눈매", "편안한 미소"],
+    prompt: "soft rounded facial features, gentle eyes, relaxed easy smile",
+    basis: "연인 자리의 별이 온화하고 맑은 인상의 별이에요",
+  },
+  염정: {
+    keywords: ["눈빛이 강한 얼굴", "짙은 눈썹", "존재감 있는 분위기"],
+    prompt: "striking eyes, defined brows, charismatic presence",
+    basis: "연인 자리의 별이 눈빛이 빛나고 눈썹이 또렷한 인상의 별이에요",
+  },
+  천부: {
+    keywords: ["균형 잡힌 얼굴", "생기 있는 표정", "단정한 분위기"],
+    prompt:
+      "balanced face, fresh lively expression, kind composed look, well-groomed",
+    basis: "연인 자리의 별이 얼굴이 반듯하고 단정한 인상의 별이에요",
+  },
+  태음: {
+    keywords: ["섬세한 이목구비", "차분한 눈빛", "조용한 분위기"],
+    prompt: "refined delicate features, calm soft gaze, quiet elegance",
+    basis: "연인 자리의 별이 곱고 온화한 인상의 별이에요",
+  },
+  탐랑: {
+    keywords: ["눈길을 끄는 눈매", "장난기 있는 표정", "감각 있는 차림"],
+    prompt: "captivating eyes, playful expression, stylish sociable charm",
+    basis: "연인 자리의 별이 눈길을 끌고 사람을 좋아하는 별이에요",
+  },
+  거문: {
+    keywords: ["생각이 깊어 보이는 눈", "또렷한 입매", "지적인 분위기"],
+    prompt: "thoughtful intense eyes, articulate mouth, intelligent look",
+    basis: "연인 자리의 별이 말이 또렷하고 생각이 깊은 인상의 별이에요",
+  },
+  천상: {
+    keywords: ["단정한 얼굴", "믿음직한 눈빛", "깔끔한 차림"],
+    prompt: "tidy trustworthy face, gentle dependable gaze, neat clean style",
+    basis: "연인 자리의 별이 점잖고 믿음직한 인상의 별이에요",
+  },
+  천량: {
+    keywords: ["차분한 얼굴", "어른스러운 눈빛", "수수한 차림"],
+    prompt: "mature calm face, caring steady gaze, understated simple style",
+    basis: "연인 자리의 별이 어른스럽고 챙겨 주는 분위기의 별이에요",
+  },
+  칠살: {
+    keywords: ["큰 눈", "결단력 있는 표정", "선이 굵은 분위기"],
+    prompt: "large striking eyes, decisive expression, strong bold presence",
+    basis: "연인 자리의 별이 눈이 크고 기세가 있는 인상의 별이에요",
+  },
+  파군: {
+    keywords: ["짙은 눈썹", "개성 있는 차림", "자유로운 분위기"],
+    prompt: "bold broad brows, edgy individual style, free-spirited mood",
+    basis: "연인 자리의 별이 눈썹이 넓고 개성이 강한 인상의 별이에요",
+  },
+};
+
+/** 부처궁 생년 사화에 따른 인상 보정 (spec 1-1) */
+export const PARTNER_LOOK_SIHUA: Record<
+  string,
+  { keyword: string; prompt: string }
+> = {
+  화록: { keyword: "다가가기 편한 인상", prompt: "approachable warm vibe" },
+  화권: { keyword: "자신감 있는 자세", prompt: "confident posture" },
+  화과: { keyword: "정돈된 인상", prompt: "polished put-together look" },
+  화기: {
+    keyword: "말수 적은 신중한 인상",
+    prompt: "reserved thoughtful demeanor",
+  },
+};
+
+/** 부처궁에 홍란·천희가 있으면 (道藏本 "惟有紅鸞貌最奇") */
+export const PARTNER_LOOK_PEACH = {
+  keyword: "밝고 호감 가는 인상",
+  prompt: "bright likable charm",
+} as const;
+
+/** 인연 지도 장소 유형 (libs/fortune/love-places.ts의 키와 같다) */
+export type LovePlaceType =
+  | "food"
+  | "exercise"
+  | "culture"
+  | "hobby"
+  | "travel"
+  | "cafe"
+  | "crowd"
+  | "walk";
+
+/**
+ * 도화성이 앉은 자리 → 지도에 찍을 장소 유형. PEACH_PLACE의 쉬운 말을 실제 장소로 옮긴다.
+ * 사람·관계를 뜻하는 자리(소개, 윗사람)는 그 만남이 흔히 일어나는 장소로 옮겼다.
+ */
+export const PEACH_PLACE_TYPE: Record<string, LovePlaceType> = {
+  명궁: "crowd",
+  형제궁: "food",
+  부처궁: "walk",
+  자녀궁: "hobby",
+  재백궁: "food",
+  질액궁: "exercise",
+  천이궁: "travel",
+  교우궁: "crowd",
+  관록궁: "cafe",
+  전택궁: "cafe",
+  복덕궁: "culture",
+  부모궁: "culture",
+};

@@ -4,7 +4,13 @@ import {
   EXPRESSION_WEIGHT,
   LOVE_LABELS,
   LOVE_QUADRANT,
+  LOVE_TYPE_RARITY,
+  LOVE_TYPES,
+  PARTNER_LOOK,
+  PARTNER_LOOK_PEACH,
+  PARTNER_LOOK_SIHUA,
   PEACH_PLACE,
+  PEACH_PLACE_TYPE,
   PEACH_STARS,
   QUADRANT_HABIT,
   SHA_CONFLICT,
@@ -15,8 +21,11 @@ import {
 } from "../constants/lifetime-facts/love-deep-facts";
 import type {
   ConflictCard,
+  LovePlaceType,
+  LoveType,
   PeachKind,
 } from "../constants/lifetime-facts/love-deep-facts";
+import { PARTNER_RULES } from "../constants/lifetime-facts/partner";
 import {
   LOVE_INNER_NEED,
   LOVE_PERSON_CUES,
@@ -33,12 +42,14 @@ import type { BranchIndex, Palace, ZiweiChart } from "../types";
 import type { DayunResult } from "./dayun";
 import { getEffectiveMainStars } from "./empty-palace";
 import {
+  buildLifetimeClaims,
   buildStarPalaceMap,
   calculateFlyingSihua,
-  calculateTiming,
 } from "./lifetime-facts";
+import type { FortuneClaim } from "./lifetime-facts";
+import { buildLoveSeasonTimeline } from "./love-seasons";
+import type { LoveSeasonTimeline } from "./love-seasons";
 import { calculateHongluan, calculateTianxi } from "./minor-stars";
-import { getYearStemBranch } from "./yearly";
 
 // ============================================================
 // 연애 운세(딥다이브) 사실 시트. 설계: specs/love-fortune.md
@@ -62,17 +73,43 @@ export interface LovePeach {
   place: string;
 }
 
-export interface LoveSeason {
-  year: number;
-  /** 그해 나이 (만) */
-  age: number;
-  reasons: string[];
+/** 인연 지도 한 칸: 도화성이 앉은 자리 → 장소 유형. 실제 장소는 활동 지역을 고른 뒤 정한다 */
+export interface LovePlaceSlot {
+  type: LovePlaceType;
+  kind: PeachKind;
+  /** 그 자리의 쉬운 말 (PEACH_PLACE) */
+  place: string;
+  /** 그 설렘의 쉬운 말 (PEACH_STARS) */
+  reading: string;
+}
+
+export interface LovePartnerLook {
+  keywords: string[];
+  prompt: string;
+  basis: string;
+}
+
+/** 운명의 상대 재료 (부처궁 주성). 성격은 원전 「三妻妾」 근거 */
+export interface LovePartnerProfile {
+  traits: string[];
+  role: string;
 }
 
 export type LoveQuadrantKey = keyof typeof LOVE_QUADRANT;
 
+/** 섹션마다 "왜 그런지"를 고르는 성격 재료 (인생 운세 사실 시트의 주장 문구) */
+export interface LoveTrait {
+  text: string;
+  /** self: 연애할 때 나 / relation: 상대·관계 / core: 타고난 성격 */
+  role: "self" | "relation" | "core";
+  /** 잘 통하는 면이면 true, 걸리는 면이면 false, 양면이면 undefined */
+  good?: boolean;
+}
+
 export interface LoveFactSheet {
   label: string;
+  /** 공유 카드·도감에 나가는 연애 유형 (명궁 주성 기준) */
+  type: LoveType;
   quadrant: { key: LoveQuadrantKey; name: string };
   /** 섹션별 장면 단서 (명궁 주성) */
   selfCues?: LoveSelfCues;
@@ -95,11 +132,46 @@ export interface LoveFactSheet {
   peach: LovePeach[];
   /** 친구·지인이 연인이 되는 신호 */
   friendToLover: boolean;
-  seasons: LoveSeason[];
-  restSeason?: LoveSeason;
+  /** 명궁 주성 빈도(%) */
+  rarity: number;
+  /** 내 이상형 유형 = 부처궁 주성의 연애 유형 */
+  idealType?: LoveType;
+  partnerLook?: LovePartnerLook;
+  partnerProfile?: LovePartnerProfile;
+  /** 10년 인연 시즌 (음력 해 기준) */
+  timeline: LoveSeasonTimeline;
+  /** 인연 지도 칸 (최대 3개, 오래 가는 설렘 먼저) */
+  places: LovePlaceSlot[];
+  /** 매력이 켜지는 자리: 오래 보는 자리 비율(%), 나머지는 첫눈에 반하는 자리 */
+  charmLasting: number;
   /** 처방 재료 세 가지 (섹션마다 다른 재료에서 하나씩) */
   prescription: { habit: string; place: string; need?: string };
+  /** 연애 성격: 인연 영역 주장 전부 + 성격 영역에서 센 주장 */
+  traits: LoveTrait[];
 }
+
+/** 인연 주장은 연애 얘기라 다 넣고, 성격 주장은 센 것만 더한다 */
+const CORE_TRAIT_COUNT = 3;
+
+const toTrait = (claim: FortuneClaim): LoveTrait => ({
+  text: claim.topic,
+  role:
+    claim.section === "core"
+      ? "core"
+      : claim.id.startsWith("love:self:")
+        ? "self"
+        : "relation",
+  ...(claim.direction === "mixed"
+    ? {}
+    : { good: claim.direction === "positive" }),
+});
+
+const collectTraits = (claims: Record<string, FortuneClaim[]>): LoveTrait[] => {
+  const core = [...(claims.core ?? [])]
+    .sort((a, b) => b.strength - a.strength)
+    .slice(0, CORE_TRAIT_COUNT);
+  return [...(claims.relationship ?? []), ...core].map(toTrait);
+};
 
 const MAIN_STARS = new Set<string>(Object.keys(LOVE_LABELS));
 const isMainStar = (name: string): name is MainStarName => MAIN_STARS.has(name);
@@ -167,15 +239,98 @@ const collectPeach = (chart: ZiweiChart): LovePeach[] => {
 
 const NEAR_PALACES = new Set<string>(["명궁", "부처궁"]);
 
+const PEACH_STAR_NAMES = new Set(["홍란", "천희"]);
+
+/** 상대 인상: 주성 키워드 3개, 사화·홍란 보정이 있으면 셋째 키워드를 보정 키워드로 바꾼다 */
+const buildPartnerLook = (
+  star: MainStarName,
+  spouseSihua: string[],
+  spouse: Palace | undefined
+): LovePartnerLook => {
+  const base = PARTNER_LOOK[star];
+  const sihua = spouseSihua.find((k) => PARTNER_LOOK_SIHUA[k]);
+  const peach = spouse?.minorStars.some((m) => PEACH_STAR_NAMES.has(m.name));
+  const extra = sihua
+    ? PARTNER_LOOK_SIHUA[sihua]
+    : peach
+      ? PARTNER_LOOK_PEACH
+      : undefined;
+  return {
+    keywords: extra
+      ? [base.keywords[0], base.keywords[1], extra.keyword]
+      : [...base.keywords],
+    prompt: extra ? `${base.prompt}, ${extra.prompt}` : base.prompt,
+    basis: base.basis,
+  };
+};
+
+/** 칸이 셋보다 적으면 채우는 자리 (단둘이 걷는 곳 → 여럿이 어울리는 곳 → 맛집) */
+const FALLBACK_PLACES: { palace: string; kind: PeachKind }[] = [
+  { palace: "부처궁", kind: "lasting" },
+  { palace: "교우궁", kind: "lasting" },
+  { palace: "재백궁", kind: "short" },
+];
+const PLACE_SLOTS = 3;
+
+const buildPlaceSlots = (peach: LovePeach[]): LovePlaceSlot[] => {
+  const ordered = [
+    ...peach.filter((p) => p.kind === "lasting"),
+    ...peach.filter((p) => p.kind === "short"),
+  ].map((p) => ({ palace: p.palace, kind: p.kind, reading: p.reading }));
+  const slots: LovePlaceSlot[] = [];
+  for (const p of [
+    ...ordered,
+    ...FALLBACK_PLACES.map((f) => ({ ...f, reading: "" })),
+  ]) {
+    const type = PEACH_PLACE_TYPE[p.palace];
+    if (!type || slots.some((s) => s.type === type)) continue;
+    slots.push({
+      type,
+      kind: p.kind,
+      place: PEACH_PLACE[p.palace],
+      reading: p.reading,
+    });
+    if (slots.length === PLACE_SLOTS) break;
+  }
+  return slots;
+};
+
+/**
+ * 매력이 켜지는 자리. 정도화(홍란·천희) vs 편도화(천요·함지) + 명궁·부처궁의 탐랑·염정.
+ * 명궁·부처궁에 앉은 별은 두 배로 센다. 20~80%로 묶어 한쪽만 나오지 않게 한다.
+ */
+const charmLastingOf = (
+  peach: LovePeach[],
+  ming: Palace | undefined,
+  spouse: Palace | undefined
+): number => {
+  const weight = (p: LovePeach) => (NEAR_PALACES.has(p.palace) ? 2 : 1);
+  const lasting = peach
+    .filter((p) => p.kind === "lasting")
+    .reduce((sum, p) => sum + weight(p), 0);
+  const nearPeachMain = [ming, spouse].filter((p) =>
+    p?.mainStars.some((m) => m.name === "탐랑" || m.name === "염정")
+  ).length;
+  const short =
+    peach
+      .filter((p) => p.kind === "short")
+      .reduce((sum, p) => sum + weight(p), 0) +
+    nearPeachMain * 2;
+  if (lasting + short === 0) return 50;
+  const ratio = Math.round(((lasting / (lasting + short)) * 100) / 10) * 10;
+  return Math.max(20, Math.min(80, ratio));
+};
+
 export interface LoveFactOptions {
   birthYear: number;
-  currentYear: number;
+  /** 지금 시각 (epoch ms). 인연 시즌의 음력 해 경계에 쓴다 */
+  now: number;
   dayun: DayunResult;
 }
 
 export const buildLoveFactSheet = (
   chart: ZiweiChart,
-  { birthYear, currentYear, dayun }: LoveFactOptions
+  { birthYear, now, dayun }: LoveFactOptions
 ): LoveFactSheet => {
   const ming = findPalace(chart, "명궁");
   const spouse = findPalace(chart, "부처궁");
@@ -279,44 +434,7 @@ export const buildLoveFactSheet = (
       : []),
   ];
 
-  // 시즌: 기존 연애 타이밍 + 유년 홍란·천희가 유년 명궁·부처궁·관록궁에 드는 해.
-  // 근거 문장은 인생 운세용(추상어 포함)이라 연애 운세 쉬운 말로 바꿔 넘긴다.
-  const timing = calculateTiming(
-    chart,
-    dayun,
-    birthYear,
-    currentYear,
-    starPalace
-  ).find((t) => t.topic === "love");
-  const horizon = [1, 2, 3].map((i) => currentYear + i);
-  const seasonScores = horizon.map((year) => {
-    const base = timing?.likely.find((y) => y.year === year);
-    const reasons = base ? ["연애 쪽에 일이 많아지는 해예요"] : [];
-    let score = base?.score ?? 0;
-    const { branch } = getYearStemBranch(year);
-    const axis = new Set([branch, (branch + 10) % 12, (branch + 4) % 12]);
-    const yearPeach = [
-      calculateHongluan(branch as BranchIndex),
-      calculateTianxi(branch as BranchIndex),
-    ];
-    if (yearPeach.some((b) => axis.has(b))) {
-      score += 2;
-      reasons.push("새로운 사람에게 설렐 일이 생기기 쉬운 해예요");
-    }
-    return { year, age: year - birthYear, score, reasons };
-  });
-  const seasons = seasonScores
-    .filter((s) => s.score > 0)
-    .map(({ year, age, reasons }) => ({ year, age, reasons }));
-  const caution = timing?.caution;
-  const restSeason =
-    caution && horizon.includes(caution.year)
-      ? {
-          year: caution.year,
-          age: caution.year - birthYear,
-          reasons: ["연애보다 내 일과 생활을 챙기는 게 맞는 해예요"],
-        }
-      : undefined;
+  const timeline = buildLoveSeasonTimeline(chart, dayun, birthYear, now);
 
   const speedScore = clamp(speed);
   const expressionScore = clamp(expression);
@@ -335,7 +453,22 @@ export const buildLoveFactSheet = (
     PEACH_PLACE.교우궁;
 
   return {
+    rarity: LOVE_TYPE_RARITY[mingStar ?? "천동"],
+    ...(spouseStar
+      ? {
+          idealType: LOVE_TYPES[spouseStar],
+          partnerLook: buildPartnerLook(spouseStar, spouseSihua, spouse),
+          partnerProfile: {
+            traits: PARTNER_RULES[spouseStar].traits,
+            role: PARTNER_RULES[spouseStar].role,
+          },
+        }
+      : {}),
+    timeline,
+    places: buildPlaceSlots(peach),
+    charmLasting: charmLastingOf(peach, ming, spouse),
     label: mingStar ? LOVE_LABELS[mingStar] : LOVE_LABELS.천동,
+    type: mingStar ? LOVE_TYPES[mingStar] : LOVE_TYPES.천동,
     quadrant: { key: quadrantKey, name: LOVE_QUADRANT[quadrantKey] },
     ...(mingStar ? { selfCues: LOVE_SELF_CUES[mingStar] } : {}),
     ...(spouseStar ? { attract: LOVE_PERSON_CUES[spouseStar] } : {}),
@@ -367,12 +500,11 @@ export const buildLoveFactSheet = (
     },
     peach,
     friendToLover,
-    seasons,
-    ...(restSeason ? { restSeason } : {}),
     prescription: {
       habit: QUADRANT_HABIT[quadrantKey],
       place: meetPlace,
       ...(innerNeed ? { need: innerNeed } : {}),
     },
+    traits: collectTraits(buildLifetimeClaims(chart, starPalace)),
   };
 };
