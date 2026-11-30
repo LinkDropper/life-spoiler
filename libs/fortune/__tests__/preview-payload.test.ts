@@ -1,11 +1,13 @@
 import type {
   LifetimeFortuneData,
+  LoveFortuneData,
   PastLifeFortuneData,
   YearlyFortuneData,
 } from "@/libs/supabase/fortune";
 
 import {
   toLifetimePreview,
+  toLovePreview,
   toPastLifePreview,
   toYearlyPreview,
 } from "../preview-payload";
@@ -116,5 +118,97 @@ describe("toPastLifePreview", () => {
       "spoiler",
       "world",
     ]);
+  });
+});
+
+describe("toLovePreview", () => {
+  it("유형 카드·희소성·시즌 수·첫인상만 남기고 본편·사진 URL·연도는 뺀다", () => {
+    const data = {
+      version: 2,
+      language: "ko",
+      relationshipStatus: "solo",
+      partnerImageUrl: `https://x.supabase.co/${PAID_SECRET}.jpg`,
+      chart: {},
+      rawChart: {},
+      interpretation: {
+        frame: "solo",
+        sections: { love_partner: { headline: PAID_SECRET } },
+        sheet: {
+          type: {
+            no: 3,
+            name: "비밀연애 불가",
+            line: "한 줄",
+            tags: ["a", "b"],
+            image: "taeyang",
+          },
+          rarity: 12.4,
+          selfCues: {
+            preview: { good: "좋을 때", bad: "어긋날 때" },
+            some: { waiting: "기다릴 때" },
+          },
+          attract: { title: "같이 있으면 긴장이 풀리는 사람" },
+          lasting: { title: "오래 편한 사람" },
+          timeline: {
+            years: [
+              { year: 2029, kind: "season", stars: 1 },
+              { year: 2030, kind: "rest", stars: 0 },
+              { year: 2031, kind: "season", stars: 2 },
+            ],
+            next: { year: 2029, startsAt: 1, stars: 1, mature: false },
+            inSeasonNow: false,
+          },
+          conflict: { card: "담쌓기", label: PAID_SECRET },
+        },
+        repeats: { first: {}, remaining: {} },
+      },
+    } as unknown as LoveFortuneData;
+
+    const preview = toLovePreview(data);
+    expect(preview.card.type.name).toBe("비밀연애 불가");
+    expect(preview.card.checklist).toEqual([
+      "좋을 때",
+      "기다릴 때",
+      "어긋날 때",
+    ]);
+    expect(preview.card.good?.type.name).toBe("혼자 사랑꾼");
+    expect(preview.card.bad?.type.name).toBe("직진 불도저");
+    expect(preview.rarity).toBe(12.4);
+    expect(preview.seasonCount).toBe(2);
+    expect(preview.hasPartnerImage).toBe(true);
+    expect(preview.firstImpression).toBe("같이 있으면 긴장이 풀리는 사람");
+    const text = JSON.stringify(preview);
+    expect(text).not.toContain(PAID_SECRET);
+    expect(text).not.toMatch(/2029|2031/);
+  });
+
+  it("연애 중이면 첫인상 대신 체크리스트 첫 칸을 준다", () => {
+    const data = {
+      version: 2,
+      relationshipStatus: "dating",
+      chart: {},
+      rawChart: {},
+      interpretation: {
+        frame: "dating",
+        sections: {},
+        sheet: {
+          type: {
+            no: 3,
+            name: "n",
+            line: "l",
+            tags: ["a", "b"],
+            image: "taeyang",
+          },
+          rarity: 4.2,
+          attract: { title: "끌림" },
+          lasting: { title: "오래 편한 사람" },
+          timeline: { years: [], inSeasonNow: false },
+          conflict: { card: "담쌓기", label: "x" },
+        },
+      },
+    } as unknown as LoveFortuneData;
+    const preview = toLovePreview(data);
+    expect(preview.firstCheck).toBe("오래 편한 사람");
+    expect(preview.firstImpression).toBeUndefined();
+    expect(preview.hasPartnerImage).toBe(false);
   });
 });

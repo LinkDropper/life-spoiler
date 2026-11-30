@@ -1,10 +1,13 @@
 import type {
   LifetimeFortuneData,
+  LoveFortuneData,
   PastLifeFortuneData,
   YearlyFortuneData,
 } from "@/libs/supabase/fortune";
 
 import { buildLockedQuestions } from "./lifetime-extras";
+import { toLoveCard } from "./love-card";
+import type { LoveCardData } from "./love-card";
 import type { LockedQuestion } from "./lifetime-extras";
 
 /**
@@ -82,3 +85,45 @@ export const toPastLifePreview = (
     imageUrl: data.interpretation.imageUrl,
   },
 });
+
+export interface LovePreviewPayload {
+  version?: 2;
+  language?: LoveFortuneData["language"];
+  relationshipStatus: LoveFortuneData["relationshipStatus"];
+  frame: LoveFortuneData["interpretation"]["frame"];
+  chart: LoveFortuneData["chart"];
+  rawChart: LoveFortuneData["rawChart"];
+  card: LoveCardData;
+  /** 명궁 주성 빈도(%) */
+  rarity: number;
+  /** 10년 시즌 수 (어느 해인지는 본편) */
+  seasonCount: number;
+  /** 솔로: 운명의 상대 첫인상 한 줄 */
+  firstImpression?: string;
+  /** 솔로: 흐린 상대 사진이 있는지 (사진 자체는 흐림 처리 라우트로만 내려간다) */
+  hasPartnerImage: boolean;
+  /** 연애 중·기혼: 오래 편한 연인 체크리스트 첫 칸 */
+  firstCheck?: string;
+}
+
+/** 연애 운세 예고편: 엔진 값만 남긴다. 본편 섹션·재료표·사진 URL·시즌 연도는 뺀다 */
+export const toLovePreview = (data: LoveFortuneData): LovePreviewPayload => {
+  const { sheet, frame } = data.interpretation;
+  return {
+    version: data.version,
+    language: data.language,
+    relationshipStatus: data.relationshipStatus,
+    frame,
+    chart: data.chart,
+    rawChart: data.rawChart,
+    card: toLoveCard(sheet),
+    rarity: sheet.rarity,
+    seasonCount: sheet.timeline.years.filter((y) => y.kind === "season").length,
+    hasPartnerImage: !!data.partnerImageUrl,
+    ...(frame === "solo"
+      ? sheet.attract
+        ? { firstImpression: sheet.attract.title }
+        : {}
+      : { firstCheck: sheet.lasting?.title ?? sheet.attract?.title }),
+  };
+};
