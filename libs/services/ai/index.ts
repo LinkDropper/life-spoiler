@@ -76,6 +76,12 @@ export type {
   PreAnalyzedCategory,
 } from "./types";
 
+// 연애 운세 해석 서비스 (KO 전용)
+export { generateLoveInterpretation } from "./love-interpreter";
+export type { LoveInterpretation } from "./love-interpreter";
+export type { LoveGuest, LoveRelationshipStatus } from "./love-fact-format";
+export type { LoveSectionKey } from "./prompts/love-ko";
+
 // 전생 운세 해석 서비스
 export {
   generatePastLifeInterpretation,

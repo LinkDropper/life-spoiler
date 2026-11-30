@@ -6,6 +6,7 @@
  *   pnpm exec ts-node -r tsconfig-paths/register \
  *     -O '{"module":"commonjs","moduleResolution":"node"}' --transpile-only \
  *     scripts/fortune-quality/run-love-eval.ts <이름> [판정 모델, 기본 gpt-5.4]
+ *   LOVE_EVAL_STATUS=solo 처럼 주면 그 연애 상태의 명반만 돈다.
  *
  * 결과: OS 임시 폴더의 love-eval/<이름>/ 에 사례별 JSON과 summary.json.
  *
@@ -23,6 +24,7 @@ import { join } from "path";
 import type { LoveGuest } from "@/libs/services/ai/love-fact-format";
 import {
   generateLoveInterpretation,
+  judgeLoveCoherence,
   judgeLoveReadability,
   loveValidatorFor,
 } from "@/libs/services/ai/love-interpreter";
@@ -65,8 +67,28 @@ const CASES: EvalCase[] = [
 
 const JOB_WORDS = /학교|캠퍼스|강의|수업|회사|직장|퇴근|출근|동아리|회식|야근/g;
 const YEAR = /20\d\d년/g;
+/** v2: 연애 중·기혼 결과의 1~3장에 새 사람을 만나는 장면이 섞였는지 */
+const NEW_PERSON = /소개팅|새로운? (?:사람|인연)|처음 보는 사람|썸 타|새 만남/g;
+/** v2: 솔로 결과의 1~3장에 지금 연인·배우자 장면이 섞였는지 */
+const HAS_PARTNER = /연인과|배우자|남편|아내|남자친구|여자친구/g;
+/** v2: 썸 마무리 한 줄이 세 장면 중 하나를 되풀이했는지 (앞 12자 기준) */
+const oneLinerRepeats = (some: unknown): boolean => {
+  const section = (some ?? {}) as {
+    oneLiner?: string;
+    steps?: { scene?: string }[];
+  };
+  const head = (section.oneLiner ?? "").replace(/\s/g, "").slice(0, 12);
+  if (head.length < 12) return false;
+  return (section.steps ?? []).some((st) =>
+    (st.scene ?? "").replace(/\s/g, "").includes(head)
+  );
+};
+
+const AGE_NUMBER = /\d+세|\d+대 (?:초반|중반|후반)/g;
 
 interface CallUsage {
+  /** 섹션 지시 첫머리 (어느 섹션 호출인지) */
+  section: string;
   prompt: number;
   cached: number;
   completion: number;
@@ -112,7 +134,15 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     choices?: { message?: { content?: string } }[];
   };
   const retry = body.messages.length > 2;
+  const firstUser = (body.messages as { role: string; content: string }[]).find(
+    (m) => m.role === "user"
+  );
+  const section =
+    String(firstUser?.content ?? "")
+      .split("\n---\n\n")[1]
+      ?.slice(0, 8) ?? "";
   calls.push({
+    section,
     prompt: data.usage?.prompt_tokens ?? 0,
     cached: data.usage?.prompt_tokens_details?.cached_tokens ?? 0,
     completion: data.usage?.completion_tokens ?? 0,
@@ -132,19 +162,19 @@ const costOf = (usage: CallUsage[]): number => {
   return ((prompt - cached) * 0.75 + cached * 0.075 + completion * 4.5) / 1e6;
 };
 
-const firstViolationCount = (usage: CallUsage[]): number =>
+const firstViolationCodes = (usage: CallUsage[]): string[] =>
   usage
     .filter((u) => u.first)
-    .reduce((total, u) => {
+    .flatMap((u) => {
       try {
         const parsed: unknown = JSON.parse(u.first ?? "");
-        return (
-          total + findOutputViolations(parsed, "ko", loveValidatorFor()).length
+        return findOutputViolations(parsed, "ko", loveValidatorFor()).map(
+          (v) => `${u.section}|${v.code}:${v.match}`
         );
       } catch {
-        return total + 1;
+        return ["JSON_PARSE"];
       }
-    }, 0);
+    });
 
 const countOf = (text: string, pattern: RegExp): number =>
   (text.match(pattern) ?? []).length;
@@ -157,18 +187,39 @@ const runCase = async (c: EvalCase) => {
   const seconds = (Date.now() - started) / 1000;
   const usage = calls;
 
-  const all = { love_preview: result.preview, ...result.sections };
+  const all = result.sections;
   const finalViolations = Object.values(all).flatMap((section) =>
     findOutputViolations(section, "ko", loveValidatorFor()).map(
       (v) => `${v.code}:${v.match}`
     )
   );
   judging = true;
-  const reader = await judgeLoveReadability(all);
+  const reader = await judgeLoveReadability(
+    all,
+    result.sheet,
+    result.map.places
+  );
+  const coherence = await judgeLoveCoherence(
+    all,
+    result.sheet,
+    result.map.places
+  );
   judging = false;
 
   const text = JSON.stringify(all);
   const outsideSeasons = JSON.stringify({ ...all, love_seasons: undefined });
+  const frontChapters = JSON.stringify([
+    all.love_partner,
+    all.love_us,
+    all.love_seasons,
+    all.love_places,
+  ]);
+  const checklist = (all.love_us?.checklist ?? []) as { item?: string }[];
+  const firstItemExact =
+    result.frame === "solo"
+      ? null
+      : checklist[0]?.item ===
+        (result.sheet.lasting?.title ?? result.sheet.attract?.title);
   const row = {
     id: c.id,
     label: result.sheet.label,
@@ -177,26 +228,43 @@ const runCase = async (c: EvalCase) => {
     retries: usage.filter((u) => u.retry).length,
     cost: +costOf(usage).toFixed(4),
     seconds: +seconds.toFixed(1),
-    firstViolations: firstViolationCount(usage),
+    firstViolations: firstViolationCodes(usage).length,
+    firstViolationCodes: firstViolationCodes(usage),
     finalViolations,
     repeatsLeft: Object.keys(result.repeats.remaining).length,
     reader: reader.length,
     readerNoContext: reader.filter((r) => r.verdict === "no_context").length,
     jobWords: countOf(text, JOB_WORDS),
     yearsOutsideSeasons: countOf(outsideSeasons, YEAR),
+    frameLeak:
+      result.frame === "solo"
+        ? countOf(frontChapters, HAS_PARTNER)
+        : countOf(frontChapters, NEW_PERSON),
+    ageNumbers: countOf(text, AGE_NUMBER),
+    firstItemExact,
+    oneLinerRepeat: oneLinerRepeats(all.love_some),
+    coherence: coherence.length,
+    coherenceByType: coherence.reduce<Record<string, number>>((acc, f) => {
+      acc[f.type] = (acc[f.type] ?? 0) + 1;
+      return acc;
+    }, {}),
   };
   writeFileSync(
     join(OUT_DIR, `${c.id}.json`),
-    JSON.stringify({ row, reader, result }, null, 2)
+    JSON.stringify({ row, reader, coherence, result }, null, 2)
   );
   return row;
 };
 
 const main = async () => {
   mkdirSync(OUT_DIR, { recursive: true });
-  const rows = [];
+  const rows: Awaited<ReturnType<typeof runCase>>[] = [];
   // 사례는 차례대로 돈다 (사용량을 사례별로 나눠 세기 위해)
-  for (const c of CASES) {
+  const only = process.env.LOVE_EVAL_STATUS;
+  const cases = only
+    ? CASES.filter((c) => c.guest.relationshipStatus === only)
+    : CASES;
+  for (const c of cases) {
     const row = await runCase(c);
     rows.push(row);
     console.log(JSON.stringify(row));
@@ -219,6 +287,10 @@ const main = async () => {
     readerNoContext: total((r) => r.readerNoContext),
     jobWords: total((r) => r.jobWords),
     yearsOutsideSeasons: total((r) => r.yearsOutsideSeasons),
+    frameLeak: total((r) => r.frameLeak),
+    ageNumbers: total((r) => r.ageNumbers),
+    oneLinerRepeat: rows.filter((r) => r.oneLinerRepeat).length,
+    coherence: mean((r) => r.coherence),
   };
   writeFileSync(
     join(OUT_DIR, "summary.json"),

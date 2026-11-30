@@ -1,23 +1,35 @@
+import {
+  loveMapSeedOf,
+  pickLovePlaces,
+  pickLoveRegion,
+} from "@/libs/fortune/love-map";
+import type { PickedPlace } from "@/libs/fortune/love-map";
+import type { LovePlaceRegion } from "@/libs/fortune/love-places";
 import { calculateDayun } from "@/libs/zi-wei-dou-shu/calculators/dayun";
 import { buildLoveFactSheet } from "@/libs/zi-wei-dou-shu/calculators/love-fortune-facts";
-import type { LoveFactSheet } from "@/libs/zi-wei-dou-shu/calculators/love-fortune-facts";
+import type {
+  LoveFactSheet,
+  LoveTrait,
+} from "@/libs/zi-wei-dou-shu/calculators/love-fortune-facts";
 import type { ZiweiChart } from "@/libs/zi-wei-dou-shu/types";
 
 import {
   formatConflictKo,
+  formatCouplePartnerKo,
   formatGuestKo,
+  formatManualKo,
   formatPartnerKo,
-  formatPeachKo,
+  formatPlacesKo,
   formatPrescriptionKo,
-  formatPreviewKo,
   formatSeasonsKo,
   formatSkinshipKo,
   formatSomeKo,
+  formatTraitsKo,
 } from "./love-fact-format";
 import type { LoveGuest } from "./love-fact-format";
 import type { OutputValidatorOptions } from "./output-validator";
-import { LOVE_SYSTEM_PROMPT_KO, LOVE_USER_PROMPTS_KO } from "./prompts/love-ko";
-import type { LoveSectionKey } from "./prompts/love-ko";
+import { LOVE_SYSTEM_PROMPT_KO, loveUserPromptKo } from "./prompts/love-ko";
+import type { LoveFrame, LoveSectionKey } from "./prompts/love-ko";
 import { chatCompletion, parseJsonResponse } from "./provider";
 import type {
   GeminiMessage,
@@ -27,8 +39,9 @@ import type {
 import { completeWithViolationRetry, withJudgment } from "./violation-retry";
 
 // ============================================================
-// 연애 운세 (KO). 1단계 = 무료 예고편, 2단계 = 본편 7섹션 병렬,
-// 3단계 = 섹션 사이 반복 검사 → 겹친 섹션만 1회 재생성.
+// 연애 운세 v2 (KO). 설계: specs/love-fortune-v2.md
+// 예고편은 엔진 값만 쓴다(LLM 없음). 본편 8섹션 병렬 →
+// 섹션 사이 반복 검사 → 겹친 섹션만 1회 재생성.
 // 숫자·라벨·칸 이름·사람 이름·연도는 엔진이 정하고 LLM은 설명만 쓴다.
 // ============================================================
 
@@ -54,7 +67,11 @@ const arrayOf = (
 
 const SUB_SECTION = { heading: STRING, body: STRING };
 
-/** judgment → 본문 → 제목 순서 (속성 순서 = 생성 순서) */
+/**
+ * judgment → 본문 → 제목 순서 (속성 순서 = 생성 순서).
+ * 이유는 따로 칸을 두지 않고 장면 칸 문단 끝에 붙인다. 이유 칸을 따로 두면
+ * 이유·개인화는 올랐지만 이해·맥락 점수가 내려갔다(docs/love-fortune-quality-2026-11.md §5).
+ */
 const section = (
   body: Record<string, GeminiSchemaProperty>
 ): GeminiResponseSchema =>
@@ -64,13 +81,67 @@ const section = (
     required: [...Object.keys(body), "headline"],
   });
 
+const PERSON = objectOf({ scene: STRING, voice: STRING });
+
 const schemaFor = (
   key: LoveSectionKey,
   sheet: LoveFactSheet
 ): GeminiResponseSchema => {
+  const marked = sheet.timeline.years;
+  const seasonCount = marked.filter((y) => y.kind === "season").length;
+  const restCount = marked.filter((y) => y.kind === "rest").length;
   switch (key) {
-    case "love_preview":
-      return section({ subSections: arrayOf(SUB_SECTION, 2) });
+    case "love_partner":
+      return section({
+        profile: objectOf({
+          personality: STRING,
+          firstDate: STRING,
+          catchphrase: STRING,
+          withMe: STRING,
+        }),
+        ...(sheet.attract ? { attract: PERSON } : {}),
+        ...(sheet.lasting ? { lasting: PERSON } : {}),
+      });
+    case "love_us":
+      return section({
+        checklist: arrayOf({ item: STRING, tip: STRING }, 5),
+        ...(sheet.attract ? { attract: objectOf({ scene: STRING }) } : {}),
+        ...(sheet.lasting ? { lasting: PERSON } : {}),
+      });
+    case "love_seasons":
+      return section({
+        ...(seasonCount
+          ? {
+              seasons: arrayOf(
+                {
+                  year: { type: "integer" },
+                  title: STRING,
+                  body: STRING,
+                  todo: STRING,
+                },
+                seasonCount
+              ),
+            }
+          : {}),
+        ...(restCount
+          ? {
+              rests: arrayOf(
+                {
+                  year: { type: "integer" },
+                  title: STRING,
+                  body: STRING,
+                  todo: STRING,
+                },
+                restCount
+              ),
+            }
+          : {}),
+      });
+    case "love_places":
+      return section({
+        places: arrayOf({ scene: STRING }, sheet.places.length),
+        charm: STRING,
+      });
     case "love_some":
       return section({
         steps: arrayOf(
@@ -90,39 +161,11 @@ const schemaFor = (
         subSections: arrayOf(SUB_SECTION, 2),
         antidote: STRING,
       });
-    case "love_partner": {
-      const person = objectOf({ scene: STRING, voice: STRING });
+    case "love_manual":
       return section({
-        ...(sheet.attract ? { attract: person } : {}),
-        ...(sheet.lasting ? { lasting: person } : {}),
-      });
-    }
-    case "love_peach":
-      return section({ lasting: STRING, short: STRING });
-    case "love_seasons":
-      return section({
-        ...(sheet.seasons.length
-          ? {
-              seasons: arrayOf(
-                {
-                  year: { type: "integer" },
-                  title: STRING,
-                  body: STRING,
-                  todo: STRING,
-                },
-                sheet.seasons.length
-              ),
-            }
-          : {}),
-        ...(sheet.restSeason
-          ? {
-              rest: objectOf({
-                year: { type: "integer" },
-                title: STRING,
-                body: STRING,
-              }),
-            }
-          : {}),
+        likes: arrayOf({ item: STRING, why: STRING }, 3),
+        hard: arrayOf({ item: STRING, why: STRING }, 3),
+        soothe: STRING,
       });
     case "love_prescription":
       return section({
@@ -136,27 +179,37 @@ const schemaFor = (
 const dataFor = (
   key: LoveSectionKey,
   sheet: LoveFactSheet,
-  guest: LoveGuest
+  guest: LoveGuest,
+  picked: PickedPlace[]
 ): string => {
   switch (key) {
-    case "love_preview":
-      return formatPreviewKo(sheet);
+    case "love_partner":
+      return formatPartnerKo(sheet);
+    case "love_us":
+      return formatCouplePartnerKo(sheet, guest);
+    case "love_seasons":
+      return formatSeasonsKo(sheet, guest);
+    case "love_places":
+      return formatPlacesKo(sheet, guest, picked);
     case "love_some":
       return formatSomeKo(sheet);
     case "love_skinship":
       return formatSkinshipKo(sheet);
     case "love_conflict":
       return formatConflictKo(sheet);
-    case "love_partner":
-      return formatPartnerKo(sheet);
-    case "love_peach":
-      return formatPeachKo(sheet);
-    case "love_seasons":
-      return formatSeasonsKo(sheet);
+    case "love_manual":
+      return formatManualKo(sheet);
     case "love_prescription":
       return formatPrescriptionKo(sheet, guest);
   }
 };
+
+export const loveFrameOf = (guest: LoveGuest): LoveFrame =>
+  guest.relationshipStatus === "dating"
+    ? "dating"
+    : guest.relationshipStatus === "married"
+      ? "married"
+      : "solo";
 
 /** 손님 정보 옮겨 적기 검사. 직업은 프롬프트에 넘기지 않지만 모델이 지어낼 수 있어 같이 잡는다 */
 const GUEST_ECHO =
@@ -167,6 +220,17 @@ const GUEST_ECHO =
  */
 const JOB_ASSUMPTION =
   /(퇴근|출근|회식|야근|사무실|직장|회사|강의실|캠퍼스|수업|학교|동아리)/g;
+/**
+ * 명사 뒤에 "해요"를 바로 붙인 깨진 어미. 캐릭터 이름("~사람")으로 판정을 맺다가
+ * "~사람해요"가 나왔다(2026-11-30 로컬 확인).
+ */
+const NOUN_HAEYO = /(?:사람|타입|쪽)해요/g;
+/**
+ * 동작 동사 뒤에 "해요"를 붙인 깨진 어미. v2 1회차 연애 중 스킨십에서
+ * "손을 잡아해요", "먼저 안아해요", "입맞춰해요"가 나왔다(동작 이름을 moment 칸에 받은 뒤).
+ * "좋아해요·싫어해요"는 맞는 말이라 동작 동사만 고른다.
+ */
+const VERB_HAEYO = /(?:잡아|안아|맞춰|껴안아|쓰다듬어|기대어|안겨)해요/g;
 const READER_AS_GUEST =
   /손님(?=[은이의도께에한]|\s|쪽)|당신(?=[은이의도께에한을]|\s)/g;
 
@@ -176,6 +240,8 @@ export const loveValidatorFor = (): OutputValidatorOptions => {
     maxJudgmentEndings: 3,
     extraRules: [
       { code: "THIRD_PERSON", pattern: READER_AS_GUEST },
+      { code: "BROKEN_ENDING", pattern: NOUN_HAEYO },
+      { code: "BROKEN_ENDING", pattern: VERB_HAEYO },
       { code: "CONTEXT_MISMATCH", pattern: GUEST_ECHO },
       { code: "CONTEXT_MISMATCH", pattern: JOB_ASSUMPTION },
     ],
@@ -205,18 +271,42 @@ const runSection = async (
   return { parsed, messages, response };
 };
 
+/**
+ * 섹션마다 넘길 연애 성격. 모든 섹션에 같은 목록을 주면 같은 성격을 골라
+ * 섹션 사이 반복이 늘고 재생성이 2.5 → 5.3회로 늘었다(docs/love-fortune-quality-2026-11.md §5).
+ */
+/**
+ * 언제·어디서·처방은 사건과 장소 장면이라 성격 재료를 넘기지 않는다. v2-9 맥락 판정에서
+ * 이 세 섹션의 이유 문장이 "다정함이 여러 곳으로 퍼지는 편이라"(시장 데이트), "아이나 후배를
+ * 단정하게 대하듯"(산길) 같이 장면과 상관없는 성격을 끌어왔다. "맞는 성격이 없으면 쓰지 마세요"
+ * 지시로는 막히지 않았다.
+ */
+const TRAIT_ROLES: Record<LoveSectionKey, readonly LoveTrait["role"][]> = {
+  love_partner: ["relation"],
+  love_us: ["relation"],
+  love_seasons: [],
+  love_places: [],
+  love_some: ["self"],
+  love_skinship: ["self", "core"],
+  love_conflict: ["self", "core"],
+  love_manual: ["self", "core"],
+  love_prescription: [],
+};
+
 const requestSection = (
   key: LoveSectionKey,
   sheet: LoveFactSheet,
   guest: LoveGuest,
-  avoid?: string
+  picked: PickedPlace[]
 ): Promise<SectionResult> => {
   const user = [
     formatGuestKo(guest),
-    dataFor(key, sheet, guest),
-    ...(avoid ? [avoid] : []),
+    ...(TRAIT_ROLES[key].length
+      ? [formatTraitsKo(sheet, TRAIT_ROLES[key], loveFrameOf(guest) !== "solo")]
+      : []),
+    dataFor(key, sheet, guest, picked),
     "---",
-    LOVE_USER_PROMPTS_KO[key],
+    loveUserPromptKo(key, loveFrameOf(guest)),
   ].join("\n\n");
   return runSection(key, sheet, guest, [
     { role: "system", content: LOVE_SYSTEM_PROMPT_KO },
@@ -267,6 +357,7 @@ const allowedPhrases = (sheet: LoveFactSheet): string[] =>
     sheet.attract?.title,
     sheet.lasting?.title,
     sheet.conflict.label,
+    sheet.idealType?.name,
   ].filter((t): t is string => !!t);
 
 const findRepeats = (
@@ -306,13 +397,14 @@ const repeatFeedback = (phrases: string[]): string =>
 const READER_SKIP = new Set([...SKIP_KEYS, "judgment"]);
 
 const SECTION_NAME: Record<LoveSectionKey, string> = {
-  love_preview: "연애 캐릭터",
-  love_some: "썸",
-  love_skinship: "스킨십 진도표",
+  love_partner: "운명의 상대",
+  love_us: "우리 둘",
+  love_seasons: "언제",
+  love_places: "어디서",
+  love_some: "썸 (또는 사귄 첫 석 달)",
+  love_skinship: "스킨십",
   love_conflict: "싸울 때",
-  love_partner: "끌리는 사람과 오래 가는 사람",
-  love_peach: "설렘이 들어오는 방식",
-  love_seasons: "인연 시즌",
+  love_manual: "사용설명서",
   love_prescription: "연애 처방",
 };
 
@@ -324,6 +416,11 @@ const FIELD_LABEL: Record<string, string> = {
   voice: "그 사람 대사",
   oneLiner: "마무리 한 줄",
   closing: "마무리 한 줄",
+  catchphrase: "상대 말버릇",
+  item: "항목",
+  tip: "팁",
+  why: "이유",
+  soothe: "달래는 법",
   antidote: "해독제",
   todo: "해 볼 일",
 };
@@ -398,9 +495,53 @@ const READER_SCHEMA: GeminiResponseSchema = {
   required: ["flags"],
 };
 
+/**
+ * 화면에서 글 바로 위에 나가는 엔진 제목을 판정 입력에도 붙인다. v2 1회차에서 판정이
+ * 나이대별 계절 본문을 "어떤 10년인지 모르겠다"로 걸렀는데, 화면에는 바로 위에
+ * "24~33세 봄"이 나간다. 화면과 같은 맥락에서 판정하게 한다.
+ */
+const withScreenLabels = (
+  results: Partial<Record<LoveSectionKey, Record<string, unknown>>>,
+  sheet: LoveFactSheet,
+  picked?: PickedPlace[]
+): Partial<Record<LoveSectionKey, Record<string, unknown>>> => {
+  const out = { ...results };
+  const skinship = out.love_skinship;
+  if (skinship && Array.isArray(skinship.steps)) {
+    // 화면은 "첫 만남 · 손잡기"처럼 한 줄 제목으로 붙여 보여 준다
+    out.love_skinship = {
+      ...skinship,
+      steps: (skinship.steps as Record<string, unknown>[]).map(
+        ({ timing, moment, ...rest }) => ({
+          heading: [timing, moment].filter(Boolean).join(" · "),
+          ...rest,
+        })
+      ),
+    };
+  }
+  const places = out.love_places;
+  if (places && Array.isArray(places.places)) {
+    out.love_places = {
+      ...places,
+      places: (places.places as Record<string, unknown>[]).map((p, i) => ({
+        heading: picked?.[i]
+          ? `${i + 1}번 장소: ${picked[i].place.area} ${picked[i].place.name}`
+          : `${i + 1}번 장소: ${sheet.places[i]?.place ?? ""}`,
+        ...p,
+      })),
+    };
+  }
+  return out;
+};
+
 export const judgeLoveReadability = async (
-  results: Partial<Record<LoveSectionKey, Record<string, unknown>>>
+  rawResults: Partial<Record<LoveSectionKey, Record<string, unknown>>>,
+  sheet?: LoveFactSheet,
+  places?: PickedPlace[]
 ): Promise<ReaderFlag[]> => {
+  const results = sheet
+    ? withScreenLabels(rawResults, sheet, places)
+    : rawResults;
   const entries: ReaderEntry[] = [];
   const blocks: string[] = [];
   for (const [section, parsed] of Object.entries(results)) {
@@ -443,21 +584,153 @@ export const judgeLoveReadability = async (
   });
 };
 
-const MAIN_SECTIONS: LoveSectionKey[] = [
+// ------------------------------------------------------------
+// 맥락 판정 (측정용). 사용자 확인(2026-11-30)에서 "장면과 대사가 안 맞는다", "밥 사준다는데
+// 피곤했다는 말이 왜 나오나" 같은 지적이 나와, 문단·대사 단위로 맥락이 맞는지 따로 잰다.
+// 판정 모델이 생성 모델과 달라도 수치는 방향 참고치다.
+// ------------------------------------------------------------
+
+export type CoherenceFlagType =
+  | "voice_mismatch"
+  | "reason_mismatch"
+  | "subject_confusion"
+  | "contradiction"
+  | "label_mismatch";
+
+export interface CoherenceFlag {
+  section: LoveSectionKey;
+  type: CoherenceFlagType;
+  text: string;
+  reason: string;
+}
+
+const COHERENCE_SYSTEM = `연애 운세 결과를 화면 순서대로 읽으며, 앞뒤 맥락이 맞지 않는 곳만 찾아요. 항목마다 [번호] (종류) 글이 있어요. "대사"는 바로 앞 장면에 이어지는 말이에요. "소제목"·"제목"은 바로 뒤 본문의 제목이에요.
+- voice_mismatch: 대사가 바로 앞 장면에서 방금 일어난 일에 대한 말이 아니거나, 장면에 없던 사정·일정·사실을 새로 꺼내요.
+- reason_mismatch: 문단 끝의 이유 문장(~편이라, ~라서, ~성향이라)이 그 문단의 행동을 설명하지 못하고, 다른 이야기의 성격을 끌어와요.
+- subject_confusion: 누가 하는 행동인지(나인지 상대인지) 헷갈려요.
+- contradiction: 같은 결과의 다른 곳에서 한 말과 반대예요.
+- label_mismatch: 제목이나 소제목이 바로 뒤 본문 내용과 맞지 않아요.
+어색하지만 뜻이 통하는 것은 넣지 마세요. 해당하는 항목만 flags에 넣고 reason에 무엇이 왜 안 맞는지 한 문장으로 써요. 없으면 빈 배열이에요.`;
+
+const COHERENCE_SCHEMA: GeminiResponseSchema = {
+  type: "object",
+  properties: {
+    flags: {
+      type: "array",
+      items: objectOf({
+        id: { type: "integer" },
+        type: {
+          type: "string",
+          enum: [
+            "voice_mismatch",
+            "reason_mismatch",
+            "subject_confusion",
+            "contradiction",
+            "label_mismatch",
+          ],
+        },
+        reason: STRING,
+      }),
+    },
+  },
+  required: ["flags"],
+};
+
+const COHERENCE_LABEL: Record<string, string> = {
+  ...FIELD_LABEL,
+  voice: "대사 (그 사람이 한 말, 화면에 '그 사람 · '이 붙음)",
+  partnerVoice: "대사 (상대가 한 말, 화면에 '상대 · '가 붙음)",
+  catchphrase: "대사 (그 사람 말버릇)",
+  personality: "상대 프로필: 성격",
+  firstDate: "상대 프로필: 첫 데이트",
+  withMe: "상대 프로필: 나랑 있을 때",
+  item: "항목",
+  stage: "소제목",
+  moment: "소제목",
+  timing: "소제목",
+};
+
+export const judgeLoveCoherence = async (
+  rawResults: Partial<Record<LoveSectionKey, Record<string, unknown>>>,
+  sheet: LoveFactSheet,
+  places?: PickedPlace[]
+): Promise<CoherenceFlag[]> => {
+  const results = withScreenLabels(rawResults, sheet, places);
+  const entries: { id: number; section: LoveSectionKey; text: string }[] = [];
+  const blocks: string[] = [];
+  const walk = (
+    section: LoveSectionKey,
+    value: unknown,
+    key: string,
+    lines: string[]
+  ): void => {
+    if (key === "judgment" || key === "year") return;
+    if (typeof value === "string") {
+      const id = entries.length + 1;
+      entries.push({ id, section, text: value });
+      lines.push(`[${id}] (${COHERENCE_LABEL[key] ?? "본문"}) ${value}`);
+      return;
+    }
+    if (Array.isArray(value)) {
+      value.forEach((v) => walk(section, v, key, lines));
+      return;
+    }
+    if (value && typeof value === "object") {
+      // 화면처럼 제목을 먼저 읽는다
+      const pairs = Object.entries(value).sort(
+        ([a], [b]) => Number(b === "headline") - Number(a === "headline")
+      );
+      pairs.forEach(([k, v]) => walk(section, v, k, lines));
+    }
+  };
+  for (const [section, parsed] of Object.entries(results)) {
+    const key = section as LoveSectionKey;
+    const lines: string[] = [];
+    walk(key, parsed, "", lines);
+    blocks.push(`## ${SECTION_NAME[key]}\n${lines.join("\n")}`);
+  }
+  const response = await chatCompletion(
+    [
+      { role: "system", content: COHERENCE_SYSTEM },
+      { role: "user", content: blocks.join("\n\n") },
+    ],
+    { responseSchema: COHERENCE_SCHEMA }
+  );
+  const { flags = [] } = parseJsonResponse<{
+    flags?: { id: number; type: CoherenceFlagType; reason: string }[];
+  }>(response);
+  return flags.flatMap((f) => {
+    const entry = entries.find((e) => e.id === f.id);
+    return entry
+      ? [
+          {
+            section: entry.section,
+            type: f.type,
+            text: entry.text,
+            reason: f.reason,
+          },
+        ]
+      : [];
+  });
+};
+
+/** 화면 순서. 1장은 솔로면 운명의 상대, 연애 중·기혼이면 우리 둘 */
+export const loveSectionsFor = (frame: LoveFrame): LoveSectionKey[] => [
+  frame === "solo" ? "love_partner" : "love_us",
+  "love_seasons",
+  "love_places",
   "love_some",
   "love_skinship",
   "love_conflict",
-  "love_partner",
-  "love_peach",
-  "love_seasons",
+  "love_manual",
   "love_prescription",
 ];
 
-const ORDER: LoveSectionKey[] = ["love_preview", ...MAIN_SECTIONS];
-
 export interface LoveInterpretation {
   sheet: LoveFactSheet;
-  preview: Record<string, unknown>;
+  frame: LoveFrame;
+  /** 인연 지도·데이트 지도: 명반으로 정한 지역과 실제 장소 (글도 이 장소로 쓴다) */
+  map: { region: LovePlaceRegion; places: PickedPlace[] };
   sections: Partial<Record<LoveSectionKey, Record<string, unknown>>>;
   /** 섹션 사이 반복 검사: 첫 생성에서 걸린 구절, 재생성 뒤 남은 구절 */
   repeats: {
@@ -466,40 +739,42 @@ export interface LoveInterpretation {
   };
 }
 
-export const generateLoveInterpretation = async (
-  chart: ZiweiChart,
-  guest: LoveGuest
-): Promise<LoveInterpretation> => {
-  const birthYear = Number(chart.input.birthDate.slice(0, 4));
-  const sheet = buildLoveFactSheet(chart, {
-    birthYear,
-    currentYear: guest.currentYear,
+export const buildLoveSheet = (chart: ZiweiChart, now: number): LoveFactSheet =>
+  buildLoveFactSheet(chart, {
+    birthYear: Number(chart.input.birthDate.slice(0, 4)),
+    now,
     dayun: calculateDayun(chart),
   });
 
-  const preview = await requestSection("love_preview", sheet, guest);
-  // 예고편 판정은 이어 쓰라고 넘기면 그대로 복사됐다(1회차). 되풀이하지 말 문장으로만 넘긴다.
-  const avoid = `## 예고편에서 이미 한 말 (이 문장은 되풀이하지 않아요)\n- ${String(preview.parsed.judgment ?? "")}`;
+export const generateLoveInterpretation = async (
+  chart: ZiweiChart,
+  guest: LoveGuest,
+  now: number = Date.now()
+): Promise<LoveInterpretation> => {
+  const sheet = buildLoveSheet(chart, now);
+  const frame = loveFrameOf(guest);
+  const order = loveSectionsFor(frame);
+  const seed = loveMapSeedOf(chart.input);
+  const region = pickLoveRegion(seed);
+  const picked = pickLovePlaces(sheet.places, region, seed);
 
-  const mains = await Promise.all(
-    MAIN_SECTIONS.map((key) => requestSection(key, sheet, guest, avoid))
+  const results = await Promise.all(
+    order.map((key) => requestSection(key, sheet, guest, picked))
   );
-  const byKey: Partial<Record<LoveSectionKey, SectionResult>> = {
-    love_preview: preview,
-    ...Object.fromEntries(MAIN_SECTIONS.map((key, i) => [key, mains[i]])),
-  };
+  const byKey: Partial<Record<LoveSectionKey, SectionResult>> =
+    Object.fromEntries(order.map((key, i) => [key, results[i]]));
   const parsedOf = () =>
     Object.fromEntries(
-      ORDER.map((key) => [key, byKey[key]?.parsed])
+      order.map((key) => [key, byKey[key]?.parsed])
     ) as Partial<Record<LoveSectionKey, Record<string, unknown>>>;
 
   // 섹션 사이 반복(코드 검사)에 걸린 섹션만 한 번 다시 쓴다.
   // 독자 판정은 생성 단계에 넣지 않는다: 판정 모델이 생성 모델과 같고, 4회차 실측에서
   // 재생성 뒤 걸린 문장이 4 → 6으로 줄지 않았다. 측정용으로만 쓴다(judgeLoveReadability).
-  const first = findRepeats(ORDER, parsedOf(), sheet);
+  const first = findRepeats(order, parsedOf(), sheet);
   const feedbackFor = (key: LoveSectionKey): string | undefined =>
     first[key] ? repeatFeedback(first[key] ?? []) : undefined;
-  const retryKeys = ORDER.filter((key) => feedbackFor(key));
+  const retryKeys = order.filter((key) => feedbackFor(key));
   const retried = await Promise.all(
     retryKeys.map((key) => {
       const prev = byKey[key];
@@ -515,15 +790,13 @@ export const generateLoveInterpretation = async (
     const result = retried[i];
     if (result) byKey[key] = result;
   });
-  const remaining = findRepeats(ORDER, parsedOf(), sheet);
+  const remaining = findRepeats(order, parsedOf(), sheet);
 
-  const final = parsedOf();
   return {
     sheet,
-    preview: final.love_preview ?? {},
-    sections: Object.fromEntries(
-      MAIN_SECTIONS.map((key) => [key, final[key]])
-    ) as LoveInterpretation["sections"],
+    frame,
+    map: { region, places: picked },
+    sections: parsedOf(),
     repeats: { first, remaining },
   };
 };
