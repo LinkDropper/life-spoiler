@@ -1014,12 +1014,7 @@
             },
             "likes": "이렇게 해 주면 좋아해요",
             "hard": "이건 힘들어해요",
-            "soothe": "서운해 보이면",
-            "manualSend": {
-              "solo": "설명서 공유하기",
-              "dating": "연인에게 설명서 보내기",
-              "married": "배우자에게 설명서 보내기"
-            }
+            "soothe": "서운해 보이면"
           },
           "prescription": {
             "closing": "한 줄 정리"
@@ -3310,12 +3305,7 @@
             },
             "likes": "I love it when you",
             "hard": "This is hard for me",
-            "soothe": "If I seem hurt",
-            "manualSend": {
-              "solo": "Share the manual",
-              "dating": "Send it to your partner",
-              "married": "Send it to your spouse"
-            }
+            "soothe": "If I seem hurt"
           },
           "prescription": {
             "closing": "In one line"
@@ -5606,12 +5596,7 @@
             },
             "likes": "こうしてくれるとうれしい",
             "hard": "これは苦手です",
-            "soothe": "さみしそうなら",
-            "manualSend": {
-              "solo": "説明書をシェア",
-              "dating": "恋人に説明書を送る",
-              "married": "配偶者に説明書を送る"
-            }
+            "soothe": "さみしそうなら"
           },
           "prescription": {
             "closing": "ひとことで"

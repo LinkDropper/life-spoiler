@@ -719,16 +719,9 @@ interface MeProps {
   sheet: Sheet;
   frame: Frame;
   sections: Sections;
-  onSendManual: () => void;
 }
 
-export const LoveMeChapter = ({
-  name,
-  sheet,
-  frame,
-  sections,
-  onSendManual,
-}: MeProps) => {
+export const LoveMeChapter = ({ name, sheet, frame, sections }: MeProps) => {
   const t = useTranslations("fortune.love.v2.me");
   const tv = useTranslations("fortune.love.v2.speaker");
   const some = obj(sections.love_some);
@@ -875,15 +868,6 @@ export const LoveMeChapter = ({
             <span>{str(manual.soothe)}</span>
           </div>
         )}
-        <button
-          type="button"
-          className={
-            frame === "solo" ? styles.ghostButton : styles.primaryButton
-          }
-          onClick={onSendManual}
-        >
-          {t(`manualSend.${frame}`)}
-        </button>
       </article>
     </>
   );
