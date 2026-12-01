@@ -167,7 +167,6 @@ export default function LoveSharePage() {
             sheet={sheet}
             frame={frame}
             sections={sections}
-            onSendManual={handleCheckMyFortune}
           />
         </LoveChapter>
         <LoveChapter no={5} label={t("v2.ch5.label")} title={t("v2.ch5.title")}>
