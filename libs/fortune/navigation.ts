@@ -6,6 +6,7 @@ export type FortuneRouteType =
   | "yearly"
   | "past-life"
   | "yearly_2027"
+  | "love"
   | "daily";
 
 export type PaidFortuneRouteType = Exclude<FortuneRouteType, "daily">;
@@ -15,6 +16,7 @@ const FORTUNE_ROUTE_TYPES: readonly FortuneRouteType[] = [
   "yearly",
   "past-life",
   "yearly_2027",
+  "love",
   "daily",
 ];
 
@@ -25,7 +27,7 @@ export const isFortuneRouteType = (
 
 export const toDbFortuneType = (
   type: PaidFortuneRouteType
-): "lifetime" | "yearly" | "past_life" | "yearly_2027" =>
+): "lifetime" | "yearly" | "past_life" | "yearly_2027" | "love" =>
   type === "past-life" ? "past_life" : type;
 
 interface FortuneTarget extends EntitlementSource {

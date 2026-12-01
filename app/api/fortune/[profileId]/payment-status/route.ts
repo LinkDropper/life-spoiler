@@ -30,7 +30,8 @@ export async function GET(request: NextRequest, context: RouteContext) {
       typeParam === "lifetime" ||
       typeParam === "yearly" ||
       typeParam === "past_life" ||
-      typeParam === "yearly_2027"
+      typeParam === "yearly_2027" ||
+      typeParam === "love"
         ? typeParam
         : "lifetime";
 

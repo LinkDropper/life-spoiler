@@ -36,7 +36,8 @@ type FortuneType =
   | "lifetime"
   | "compatibility"
   | "past_life"
-  | "yearly_2027";
+  | "yearly_2027"
+  | "love";
 
 type PaymentMethod =
   | "CARD"
@@ -210,7 +211,8 @@ function PaymentPageContent() {
       fortuneType !== "lifetime" &&
       fortuneType !== "compatibility" &&
       fortuneType !== "past_life" &&
-      fortuneType !== "yearly_2027"
+      fortuneType !== "yearly_2027" &&
+      fortuneType !== "love"
     ) {
       setError(tPayment("invalidFortuneType"));
       setIsLoading(false);
@@ -324,9 +326,13 @@ function PaymentPageContent() {
               ? tPayment("orderNamePastLife", {
                   name: cachedProfile?.name ?? "",
                 })
-              : tPayment("orderNameLifetime", {
-                  name: cachedProfile?.name ?? "",
-                });
+              : fortuneType === "love"
+                ? tPayment("orderNameLove", {
+                    name: cachedProfile?.name ?? "",
+                  })
+                : tPayment("orderNameLifetime", {
+                    name: cachedProfile?.name ?? "",
+                  });
 
       // PayPal 결제 (v2 결제창 - API 개별 연동 방식)
       if (selectedMethod === "PAYPAL") {
@@ -362,7 +368,9 @@ function PaymentPageContent() {
                     ? `${resolveTargetYear(fortuneType)} Yearly Fortune`
                     : fortuneType === "past_life"
                       ? "Past Life Fortune"
-                      : "Lifetime Fortune",
+                      : fortuneType === "love"
+                        ? "Love Fortune"
+                        : "Lifetime Fortune",
               },
             ],
           },
@@ -448,6 +456,9 @@ function PaymentPageContent() {
     }
     if (fortuneType === "past_life") {
       return tPayment("productNamePastLife");
+    }
+    if (fortuneType === "love") {
+      return tPayment("productNameLove");
     }
     return tPayment("productNameLifetime");
   };

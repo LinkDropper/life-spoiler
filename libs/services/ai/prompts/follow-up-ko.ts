@@ -25,6 +25,7 @@ const FORTUNE_TYPE_LABELS: Record<FollowUpFortuneType, string> = {
   yearly_2027: "내년운세",
   past_life: "전생",
   compatibility: "궁합",
+  love: "연애운세",
 };
 
 /** 범위 밖 질문에 그대로 담는 문구. 검사·재생성 대상이 아니다. */

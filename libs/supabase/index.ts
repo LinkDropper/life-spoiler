@@ -44,6 +44,7 @@ export {
   type FortuneType,
   type LifetimeFortuneData,
   type PastLifeFortuneData,
+  type LoveFortuneData,
   type SaveFortuneParams,
   type YearlyFortuneData,
 } from "./fortune";

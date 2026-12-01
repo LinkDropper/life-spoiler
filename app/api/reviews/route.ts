@@ -12,6 +12,7 @@ const VALID_FORTUNE_TYPES: ReadonlySet<ReviewFortuneType> = new Set([
   "past_life",
   "compatibility",
   "yearly_2027",
+  "love",
 ]);
 
 // 자유 텍스트 상한(사용자에게 노출되는 값). 실제 저장되는 content는 여기에 칩 인코딩

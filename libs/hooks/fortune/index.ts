@@ -17,3 +17,5 @@ export type {
   YearlyPreviewResult,
   PastLifePreviewResult,
 } from "./types";
+export { useLoveFortune, useLoveShare } from "./useLoveFortune";
+export type { LoveFullResult, LovePreviewResult } from "./useLoveFortune";

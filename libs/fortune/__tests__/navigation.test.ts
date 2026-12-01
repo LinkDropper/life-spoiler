@@ -46,6 +46,15 @@ describe("운세 경로 결정", () => {
     );
   });
 
+  it("연애 운세는 경로와 DB 값이 모두 love다", () => {
+    expect(toDbFortuneType("love")).toBe("love");
+    expect(isFortuneRouteType("love")).toBe(true);
+    expect(getFortuneHref(profile([paid("love")]), "love")).toBe(
+      "/fortune/love/p1"
+    );
+    expect(getFortuneHref(profile(), "love")).toBe("/fortune/love/preview/p1");
+  });
+
   it("오늘의 운세는 무료라 결과로 직행한다", () => {
     expect(getFortuneHref(profile(), "daily")).toBe("/fortune/daily/p1");
   });
