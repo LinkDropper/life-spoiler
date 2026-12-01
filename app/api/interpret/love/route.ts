@@ -5,7 +5,12 @@ import { generateLoveInterpretation } from "@/libs/services/ai";
 import { generatePartnerImage } from "@/libs/services/ai/love-partner-image";
 import { toLoveCard } from "@/libs/fortune/love-card";
 import { toLovePreview } from "@/libs/fortune/preview-payload";
-import { getFortune, saveFortune, type LoveFortuneData } from "@/libs/supabase";
+import {
+  getFortune,
+  saveFortune,
+  updateFortunePaidAt,
+  type LoveFortuneData,
+} from "@/libs/supabase";
 import { checkFortuneAccess } from "@/libs/supabase/fortune-access";
 import { calculateAge } from "@/libs/utils/date";
 import { EARTHLY_BRANCHES } from "@/libs/zi-wei-dou-shu/constants/branches";
@@ -99,9 +104,17 @@ export async function POST(request: NextRequest) {
     }
     const { isPaid } = access;
 
+    const existing = profileId ? await getFortune(profileId, "love", 0) : null;
+    // 무료 이용권으로 본편을 연 경우 결과에 결제 시각을 남긴다. 공유 링크는 paid_at이
+    // 있는 결과만 보여 주므로, 남기지 않으면 공유받은 사람이 "찾을 수 없음"을 본다.
+    // (다른 운세는 본편 화면이 payment-status API를 불러 같은 일을 한다)
+    const markPaidIfFree = async () => {
+      if (!profileId || !isPaid || existing?.paid_at) return;
+      await updateFortunePaidAt(profileId, "love", 0);
+    };
+
     // 1. 저장된 결과가 있고 연애 상태가 같으면 그대로 쓴다
-    if (profileId) {
-      const existing = await getFortune(profileId, "love", 0);
+    if (existing) {
       const stored = existing?.result as unknown as LoveFortuneData | undefined;
       if (
         stored?.version === 2 &&
@@ -111,6 +124,7 @@ export async function POST(request: NextRequest) {
         stored.relationshipStatus === relationshipStatus &&
         stored.lunarYear === currentLunarYear(Date.now())
       ) {
+        await markPaidIfFree();
         return respond(stored, isPaid);
       }
     }
@@ -187,6 +201,8 @@ export async function POST(request: NextRequest) {
       });
       if (!saved) {
         console.error("연애 운세 저장 실패:", { profileId });
+      } else {
+        await markPaidIfFree();
       }
     }
 

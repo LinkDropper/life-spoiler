@@ -56,10 +56,12 @@
   width: 100%;
   max-width: 480px;
   display: flex;
-  align-items: center;
+  /* 공유 버튼 위에 EVENT 뱃지가 있어 가운데 정렬이면 두 버튼 높이가 어긋난다 */
+  align-items: flex-end;
   gap: 8px;
   padding: 16px;
   background: linear-gradient(180deg, transparent 0%, #2e1431 30%);
+  z-index: 100;
 }
 
 .backButton {
