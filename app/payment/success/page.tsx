@@ -33,6 +33,7 @@ function PaymentSuccessContent() {
     | "compatibility"
     | "past_life"
     | "yearly_2027"
+    | "love"
     | null;
   const currency = (searchParams.get("currency") as "KRW" | "USD") || "KRW";
 
@@ -93,7 +94,11 @@ function PaymentSuccessContent() {
                       ? tPayment("productNameYearly")
                       : fortuneType === "yearly_2027"
                         ? tPayment("productNameYearly2027")
-                        : tPayment("productNameLifetime"),
+                        : fortuneType === "past_life"
+                          ? tPayment("productNamePastLife")
+                          : fortuneType === "love"
+                            ? tPayment("productNameLove")
+                            : tPayment("productNameLifetime"),
                 price: Number(amount),
                 quantity: 1,
               },

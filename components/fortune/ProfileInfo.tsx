@@ -9,8 +9,8 @@ import styles from "./ProfileInfo.module.css";
 interface ProfileInfoProps {
   /** 프로필 이름 */
   name: string;
-  /** 제목 타입: "lifetime" | "yearly" | "past_life" | "yearly_2027" */
-  fortuneType: "lifetime" | "yearly" | "past_life" | "yearly_2027";
+  /** 제목 타입 */
+  fortuneType: "lifetime" | "yearly" | "past_life" | "yearly_2027" | "love";
   /** 연도 (yearly/yearly_2027 타입일 때만 사용) */
   year?: number;
   /** 생년월일 (YYYY-MM-DD 형식) */
@@ -44,7 +44,9 @@ export const ProfileInfo = ({
       ? t("yearly.title", { name, year })
       : fortuneType === "past_life"
         ? t("pastLife.title")
-        : t("lifetime.title", { name });
+        : fortuneType === "love"
+          ? t("love.title", { name })
+          : t("lifetime.title", { name });
 
   // 생년월일 포맷팅 (YYYY-MM-DD → YYYY.MM.DD)
   const formattedDate = birthDate.replace(/-/g, ".");

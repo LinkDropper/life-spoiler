@@ -3,6 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Locale } from "@/i18n/config";
 import type {
   FortuneInterpretation,
+  LoveInterpretation,
+  LoveRelationshipStatus,
   PastLifeFortuneInterpretation,
   YearlyFortuneInterpretation,
 } from "@/libs/services/ai";
@@ -28,7 +30,8 @@ export type FortuneType =
   | "yearly"
   | "compatibility"
   | "past_life"
-  | "yearly_2027";
+  | "yearly_2027"
+  | "love";
 
 /**
  * 인생 운세 전체 데이터 (저장용)
@@ -86,11 +89,36 @@ export interface PastLifeFortuneData {
   interpretation: PastLifeFortuneInterpretation;
 }
 
+/**
+ * 연애 운세 전체 데이터 (저장용). 해석은 KO만 만든다(specs/love-fortune.md D6).
+ */
+export interface LoveFortuneData {
+  /** 저장된 데이터의 언어 */
+  language?: Locale;
+  /** 생성할 때 쓴 연애 상태 (상태가 바뀌면 다시 만든다) */
+  relationshipStatus: LoveRelationshipStatus;
+  chart: {
+    wuxingJu: string;
+    mingGong: string;
+    shenGong: string;
+    sihua: ZiweiChart["sihua"];
+  };
+  rawChart: ZiweiChart;
+  interpretation: LoveInterpretation;
+  /** v2부터 2. 없으면 v1 결과라 다시 만든다 */
+  version?: 2;
+  /** 만든 때의 음력 해. 10년 타임라인이 이 해부터라 해가 바뀌면 다시 만든다 */
+  lunarYear?: number;
+  /** 운명의 상대 사진 (솔로만, AI 가상 인물). 결제 전 응답에는 넣지 않는다 */
+  partnerImageUrl?: string | null;
+}
+
 /** 운세 결과 타입 (전체 데이터) */
 export type FortuneResultType =
   | LifetimeFortuneData
   | YearlyFortuneData
-  | PastLifeFortuneData;
+  | PastLifeFortuneData
+  | LoveFortuneData;
 
 export interface SaveFortuneParams {
   profileId: string;

@@ -1,0 +1,111 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #0c1220 0%, #2e1431 100%);
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 24px 16px 120px;
+}
+
+.main:lang(ko) {
+  word-break: keep-all;
+}
+
+.spacer {
+  height: 16px;
+}
+
+.chartSection {
+  margin: 16px 0 24px;
+}
+
+.cardWrap {
+  margin: 24px 0 8px;
+}
+
+.previewTeaser {
+  margin: 8px 0 24px;
+  font-size: 18px;
+  line-height: 1.6;
+  letter-spacing: 0.5px;
+  color: var(--color-text-secondary, rgba(255, 255, 255, 0.7));
+}
+
+.disclaimer {
+  margin: 32px 0 0;
+  font-size: 13px;
+  text-align: center;
+  color: var(--color-text-tertiary, rgba(255, 255, 255, 0.5));
+}
+
+.footer {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  background: linear-gradient(180deg, transparent 0%, #2e1431 30%);
+}
+
+.backButton {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-button-invert-surface, #fff);
+  cursor: pointer;
+}
+
+.paymentButton {
+  flex: 1;
+  height: 52px;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-button-primary-surface, #ffccd9);
+  color: #2d1b4e;
+  font-size: 18px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.paymentButton:hover {
+  background: var(--primitive-primary-3, #ffdde6);
+}
+
+.paymentButton:disabled {
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--color-text-tertiary, rgba(255, 255, 255, 0.5));
+  cursor: not-allowed;
+}
+
+@supports (min-height: 100svh) {
+  .page {
+    min-height: 100svh;
+  }
+}
+
+.rarity {
+  margin: 8px 0 0;
+  font-size: 13px;
+  text-align: center;
+  color: var(--color-text-secondary, rgba(255, 255, 255, 0.7));
+}

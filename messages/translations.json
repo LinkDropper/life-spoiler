@@ -231,7 +231,8 @@
         "title": "스포일러 고르기",
         "titleWithToday": "다른 스포일러 고르기",
         "rewatch": "다시 보기",
-        "ownedLabel": "결제함, "
+        "ownedLabel": "결제함, ",
+        "beta": "BETA"
       },
       "today": {
         "title": "오늘의 운세",
@@ -239,7 +240,7 @@
       },
       "lifetime": {
         "title": "인생 운세",
-        "subtitle": "99세까지의 흐름"
+        "subtitle": "내 인생 전체 스포"
       },
       "yearly": {
         "title": "올해 운세",
@@ -256,6 +257,10 @@
       "pastLife": {
         "title": "전생 운세",
         "subtitle": "전생의 나"
+      },
+      "love": {
+        "title": "연애 운세",
+        "subtitle": "내 연애 유형 14종"
       },
       "faceReading": {
         "title": "관상 운세",
@@ -668,6 +673,452 @@
         "refresh": "새로고침",
         "loading": "전생을 탐색하고 있어요..."
       },
+      "love": {
+        "title": "{name}님의 연애 운세",
+        "interpretError": "연애 운세를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
+        "ctaButton": "전체 스포 확인하기 (990원)",
+        "previewTitle": "연애 예고편",
+        "previewTeaser": "지금 보신 건 '예고편'이에요. 썸에서 멈추는 지점, 싸울 때 꺼내는 카드, 다음 인연 시즌은 본편에서 스포해 드릴게요.",
+        "disclaimer": "명반으로 보는 경향이에요. 재미로 봐 주세요.",
+        "reviewButton": "후기 남기기",
+        "shareButton": "공유하기",
+        "card": {
+          "label": "{name}님의 연애 유형",
+          "no": "No.{no} · 14종 중",
+          "checklistTitle": "이거 완전 나잖아",
+          "good": "잘 맞는 유형",
+          "bad": "안 맞는 유형",
+          "footer": "너는 무슨 유형이야?"
+        },
+        "locked": {
+          "title": "본편에서 답해 드려요",
+          "desc": "{name}님 명반에서 이 질문들의 답이 준비됐어요.",
+          "srLocked": "잠김",
+          "groups": {
+            "me": "연애할 때 나",
+            "people": "만날 사람",
+            "ahead": "앞으로"
+          }
+        },
+        "some": {
+          "title": "썸 타는 나",
+          "question": "애매한 단계에서 어디서 멈출까요?",
+          "oneLiner": "세 번째 만남에서"
+        },
+        "skinship": {
+          "title": "스킨십 진도표",
+          "question": "손잡기부터 첫 키스까지 몇 번째 만남일까요?",
+          "score": "진도 {score}",
+          "low": "느긋",
+          "avg": "평균",
+          "high": "직진",
+          "moments": {
+            "0": "손잡기",
+            "1": "첫 포옹",
+            "2": "첫 키스"
+          },
+          "expression": "마음 표현법",
+          "antidote": "속도가 다를 때"
+        },
+        "conflict": {
+          "title": "싸울 때 꺼내는 카드",
+          "question": "왜 매번 비슷한 데서 틀어질까요?",
+          "mine": "내가 꺼내는 카드",
+          "antidote": "해독제"
+        },
+        "partner": {
+          "title": "끌리는 사람 vs 오래 가는 사람",
+          "question": "끌리는 사람과 편한 사람은 같을까요?",
+          "attract": "처음 끌리는 사람",
+          "lasting": "오래 편한 사람"
+        },
+        "peach": {
+          "title": "설렘이 들어오는 자리",
+          "question": "어디서 오래 갈 인연이 생길까요?",
+          "lasting": "오래 가는 설렘",
+          "short": "짧게 타오르는 설렘"
+        },
+        "seasons": {
+          "title": "다음 인연 시즌",
+          "question": "앞으로 3년 중 언제 새 인연이 많이 올까요?",
+          "season": "인연 시즌",
+          "rest": "숨 고르기",
+          "normal": "평소대로",
+          "yearChip": "{year}년",
+          "todo": "그해 할 일"
+        },
+        "prescription": {
+          "title": "이번 시즌 연애 처방",
+          "question": "그래서 이번 주에 뭘 해 보면 될까요?",
+          "closing": "한 줄 처방"
+        },
+        "friend": {
+          "title": "친구는 어떤 유형일까요?",
+          "desc": "링크를 보내면 친구도 자기 유형을 볼 수 있어요",
+          "shareTitle": "나는 무슨 유형일까요?",
+          "shareDesc": "생년월일만 넣으면 {name}님처럼 내 연애 유형이 나와요"
+        },
+        "dex": {
+          "title": "연애 유형 14종",
+          "desc": "태어난 날의 명반으로 정해져요. 친구는 어떤 유형일까요?",
+          "mine": "내 유형",
+          "owner": "{name}님"
+        },
+        "share": {
+          "cta": "내 연애 운세도 확인해 보기",
+          "kakaoTitle": "{name}님의 연애 유형은 ‘{type}’",
+          "ogTitle": "{name}님의 연애 유형은?",
+          "ogTitleWithType": "{name}님의 연애 유형은 ‘{type}’",
+          "ogDescription": "태어난 날로 보는 연애 유형 14종. 나는 어떤 유형일까요?",
+          "ogDescriptionWithLine": "{line} · 나는 어떤 유형일까요?"
+        },
+        "v2": {
+          "rarity": "명반 기준 {percent}% · 100명 중 {percent}명꼴인 유형",
+          "chapterNo": "{no}장 · {label}",
+          "ch1": {
+            "solo": {
+              "label": "누구를",
+              "title": "운명의 상대"
+            },
+            "together": {
+              "label": "누구와",
+              "title": "우리 둘"
+            }
+          },
+          "ch2": {
+            "label": "언제",
+            "solo": "인연 시즌",
+            "together": "관계 시즌"
+          },
+          "ch3": {
+            "label": "어디서",
+            "solo": "인연 지도",
+            "together": "데이트 지도"
+          },
+          "ch4": {
+            "label": "나는",
+            "title": "연애할 때의 나"
+          },
+          "ch5": {
+            "label": "그래서",
+            "title": "이번 시즌 처방"
+          },
+          "followUpName": "연애운세",
+          "ask": {
+            "solo": [
+              "그 사람 몇 월쯤 만나?",
+              "왜 맨날 같은 데서 싸워?",
+              "썸 상대랑 잘 될까?"
+            ],
+            "dating": [
+              "우리 결혼 얘기는 언제쯤 나와?",
+              "왜 맨날 같은 데서 싸워?",
+              "연인이랑 잘 맞는 데이트는?"
+            ],
+            "married": [
+              "우리 부부 내년엔 뭐가 달라져?",
+              "왜 맨날 같은 데서 싸워?",
+              "배우자랑 다시 설레려면?"
+            ]
+          },
+          "friend": {
+            "dating": "연인은 무슨 유형일까요?",
+            "married": "배우자는 무슨 유형일까요?"
+          },
+          "partner": {
+            "photoAlt": "{keywords} 인상의 AI 가상 인물 사진",
+            "aiBadge": "AI로 만든 가상 인물",
+            "owner": "{name}님의 운명의 상대",
+            "basis": "이 얼굴의 근거 · {basis}. 명반 풀이를 바탕으로 AI가 그린 가상 인물이라 실제 인물과는 관계없어요.",
+            "profile": "상대 프로필",
+            "personality": "성격",
+            "firstDate": "첫 데이트",
+            "catchphrase": "자주 하는 말",
+            "withMe": "나랑 있을 때",
+            "idealLabel": "내 이상형은 14종 중",
+            "idealName": "No.{no} {name}",
+            "findFriend": "친구 중에 ‘{name}’ 있나요? 링크 보내기",
+            "vsTitle": "끌리는 사람 vs 오래 가는 사람",
+            "vsTitleTogether": "끌렸던 모습 vs 오래 가게 하는 모습",
+            "attract": "처음 끌리는 사람",
+            "attractTogether": "처음 끌렸던 모습",
+            "lasting": "오래 가는 사람",
+            "lastingTogether": "오래 가게 하는 모습"
+          },
+          "us": {
+            "checkLabel": {
+              "partner": "내가 오래 편한 연인의 모습 다섯 가지",
+              "spouse": "내가 오래 편한 배우자의 모습 다섯 가지"
+            },
+            "checkTitle": {
+              "partner": "지금 연인과 몇 개 겹치나요?",
+              "spouse": "지금 배우자와 몇 개 겹치나요?"
+            },
+            "checkCount": {
+              "partner": "지금 연인과 겹치는 것",
+              "spouse": "지금 배우자와 겹치는 것"
+            },
+            "tipLabel": "‘{item}’ 칸이 비었다면",
+            "askPartner": {
+              "partner": "연인에게 체크해 달라고 보내기",
+              "spouse": "배우자에게 체크해 달라고 보내기"
+            },
+            "basis": "다섯 가지는 연인 자리와 오래 가는 관계를 보는 자리의 별에서 나왔어요. 체크는 직접 해요. 개수가 적다고 안 맞는다는 뜻은 아니에요.",
+            "idealLabel": "내 이상형은 14종 중",
+            "idealName": "No.{no} {name}",
+            "compatTitle": {
+              "partner": "연인 생년월일로 둘의 궁합 보기",
+              "spouse": "배우자 생년월일로 둘의 궁합 보기"
+            },
+            "compatDesc": {
+              "partner": "두 명반을 같이 놓고 연인 궁합을 풀어 드려요",
+              "spouse": "두 명반을 같이 놓고 부부 궁합을 풀어 드려요"
+            }
+          },
+          "when": {
+            "timerAria": "다음 시즌까지 {days}일 남았어요",
+            "unit": {
+              "days": "일",
+              "hours": "시간",
+              "minutes": "분",
+              "seconds": "초"
+            },
+            "countNote": "그날 무슨 일이 생긴다는 뜻이 아니라, 기회가 많아지는 해가 시작되는 때예요",
+            "nowInSeason": {
+              "solo": "{year}년, 지금이 인연 시즌이에요",
+              "together": "{year}년, 지금이 관계 시즌이에요"
+            },
+            "countLabel": {
+              "solo": "다음 인연 시즌이 열리기까지",
+              "together": "다음 관계 시즌이 열리기까지"
+            },
+            "yearOnly": "{year}년",
+            "countDate": {
+              "solo": "{y}년 {m}월 {d}일(설날) 0시에 인연 시즌이 열려요",
+              "together": "{y}년 {m}월 {d}일(설날) 0시에 관계 시즌이 열려요"
+            },
+            "noSeason": {
+              "solo": "앞으로 몇 년은 나를 먼저 챙기는 시기예요",
+              "together": "앞으로 몇 년은 둘이 다지는 시기예요"
+            },
+            "timelineTitle": {
+              "solo": "앞으로 10년 인연 시즌",
+              "together": "앞으로 10년 관계 시즌"
+            },
+            "starsAria": "강도 {stars}",
+            "rest": {
+              "solo": "쉼",
+              "together": "조심"
+            },
+            "none": "평소",
+            "legendSeason": "깊어지는 해",
+            "legendCaution": "부딪히기 쉬운 해",
+            "restChip": "{year} {label}",
+            "seasonChip": "{year} {stars}",
+            "todo": "그해 할 일 · {todo}",
+            "prepare": "미리 할 일 · {todo}",
+            "reasonBasis": "근거 · {reason}",
+            "reason": {
+              "yearPeachOnLove": "그해 설렘을 부르는 별(홍란·천희)이 연애 자리에 들어와요",
+              "hongluanOnSpouse": "진지한 인연을 뜻하는 별(홍란)이 연인 자리 가까이 와요",
+              "yearOnSpouse": "그해가 연인 자리를 곧장 비추는 해예요",
+              "sihuaLuToSpouse": "그해 연인 자리에 잘 풀리는 기운(화록)이 들어와요",
+              "sihuaQuanToSpouse": "그해 연애를 이끄는 기운(화권)이 연인 자리에 들어와요",
+              "sihuaKeToSpouse": "그해 연애가 좋게 알려지는 기운(화과)이 연인 자리에 들어와요",
+              "sihuaToMing": "그해 내 자리에 좋은 기운이 들어와 매력이 눈에 띄어요",
+              "dayunSihuaToSpouse": "지금 10년(대운)도 연인 자리를 밀어 줘요",
+              "peachStarInYear": "그해 눈길을 끄는 별(탐랑·염정)이 가까이 있어요"
+            }
+          },
+          "where": {
+            "regions": {
+              "capital": "수도권",
+              "gangwon": "강원",
+              "chungcheong": "대전·충청",
+              "gyeongbuk": "대구·경북",
+              "gyeongnam": "부산·울산·경남",
+              "jeolla": "광주·전라",
+              "jeju": "제주"
+            },
+            "mapAria": "{region} 지도 위 장소: {places}",
+            "kind": {
+              "solo": {
+                "lasting": "오래 가는 설렘",
+                "short": "짧게 타오르는 설렘"
+              },
+              "together": {
+                "lasting": "편하게 오래 머무는 데이트",
+                "short": "설렘을 다시 켜는 데이트"
+              }
+            },
+            "placeMeta": "{type} · {kind}",
+            "type": {
+              "food": "맛집·술집 거리",
+              "exercise": "운동하는 곳",
+              "culture": "혼자 즐기는 문화 공간",
+              "hobby": "취미·공연 거리",
+              "travel": "처음 가 보는 동네",
+              "cafe": "동네 카페 거리",
+              "crowd": "여럿이 어울리는 번화가",
+              "walk": "둘이 걷는 산책길"
+            },
+            "disclaimer": "명반의 인연 별이 앉은 자리를 장소 유형으로 옮기고, 명반으로 정한 지역의 실제 장소로 연출했어요. 재미로 봐 주세요.",
+            "charmTitle": {
+              "solo": "매력이 켜지는 자리",
+              "together": "연인 앞에서 매력이 켜지는 때"
+            },
+            "charmLasting": {
+              "solo": "오래 보는 자리 {percent}%",
+              "together": "익숙한 일상 {percent}%"
+            },
+            "charmShort": {
+              "solo": "첫눈에 반하는 자리 {percent}%",
+              "together": "처음 해 보는 일 {percent}%"
+            },
+            "regionPicked": {
+              "solo": "명반이 정한 인연 지역",
+              "together": "명반이 정한 데이트 지역"
+            }
+          },
+          "me": {
+            "act": "{no}막 · {arc}",
+            "arc": {
+              "solo": "썸 → 연애 → 싸움",
+              "dating": "사귄 첫 석 달 → 지금 → 싸움",
+              "married": "처음 만났을 때 → 지금 → 싸움"
+            },
+            "act1": {
+              "solo": "썸",
+              "dating": "사귄 첫 석 달",
+              "married": "처음 만났을 때"
+            },
+            "act2": {
+              "solo": "스킨십 진도",
+              "dating": "지금 둘의 스킨십",
+              "married": "익숙해진 뒤의 스킨십"
+            },
+            "oneLiner": "이번엔 이렇게",
+            "gauge": {
+              "solo": "스킨십 진도 {score}",
+              "together": "스킨십 표현 {score}"
+            },
+            "expression": "마음을 표현하는 방식",
+            "speedDiff": "속도가 다를 때",
+            "conflictMine": "싸울 때 내가 꺼내는 카드",
+            "antidote": "해독제",
+            "manualTitle": "{name} 사용설명서",
+            "manualTo": {
+              "solo": "다음 연인에게",
+              "dating": "지금 연인에게",
+              "married": "배우자에게"
+            },
+            "likes": "이렇게 해 주면 좋아해요",
+            "hard": "이건 힘들어해요",
+            "soothe": "서운해 보이면",
+            "manualSend": {
+              "solo": "설명서 공유하기",
+              "dating": "연인에게 설명서 보내기",
+              "married": "배우자에게 설명서 보내기"
+            }
+          },
+          "prescription": {
+            "closing": "한 줄 정리"
+          },
+          "teaser": {
+            "usLabel": "우리 둘",
+            "usTitle": {
+              "partner": "내가 오래 편한 연인, 지금 연인과 몇 개 겹칠까요?",
+              "spouse": "내가 오래 편한 배우자, 지금 배우자와 몇 개 겹칠까요?"
+            },
+            "usFirst": "명반이 고른 다섯 가지 중 첫 번째",
+            "usNote": {
+              "partner": "나머지 네 가지와 겹친 개수는 본편에서 연인과 직접 체크해요.",
+              "spouse": "나머지 네 가지와 겹친 개수는 본편에서 배우자와 직접 체크해요."
+            },
+            "partnerLabel": "운명의 상대",
+            "partnerTitle": "명반이 그린 운명의 상대, 이런 사람이에요",
+            "photoAlt": "흐리게 가린 AI 가상 인물 사진",
+            "photoLock": "본편에서 선명하게 공개돼요",
+            "aiBadge": "AI로 만든 가상 인물",
+            "firstImpression": "첫인상",
+            "mood": "분위기",
+            "catchphrase": "말버릇",
+            "seasonLabel": {
+              "solo": "인연 시즌",
+              "dating": "관계 시즌",
+              "married": "관계 시즌"
+            },
+            "seasonTitle": {
+              "solo": "앞으로 10년, 인연 시즌이 <big>{count}</big>번 와요",
+              "dating": "앞으로 10년, 둘 사이가 깊어지는 해가 <big>{count}</big>번 와요",
+              "married": "앞으로 10년, 부부 사이가 새로워지는 해가 <big>{count}</big>번 와요"
+            },
+            "seasonNote": "어느 해인지, 다음 시즌까지 남은 시간은 본편에서 알려 드려요."
+          },
+          "locked": {
+            "solo": {
+              "who": {
+                "title": "누구를 — 운명의 상대",
+                "desc": "어떤 얼굴, 어떤 성격, 내 이상형은 몇 번 유형?"
+              },
+              "when": {
+                "title": "언제 — 인연 시즌",
+                "desc": "10년 타임라인, 다음 시즌 카운트다운, 나이대별 연애 계절"
+              },
+              "where": {
+                "title": "어디서 — 인연 지도",
+                "desc": "인연이 생기는 실제 장소 3곳"
+              },
+              "me": {
+                "title": "나는 — 연애할 때의 나",
+                "desc": "썸 → 연애 → 싸움, 나 사용설명서"
+              }
+            },
+            "dating": {
+              "who": {
+                "title": "누구와 — 우리 둘",
+                "desc": "오래 편한 모습 체크리스트, 끌림 vs 오래, 궁합"
+              },
+              "when": {
+                "title": "언제 — 관계 시즌",
+                "desc": "깊어지는 해, 조심할 해, 카운트다운"
+              },
+              "where": {
+                "title": "어디서 — 데이트 지도",
+                "desc": "둘이 가면 잘 맞는 실제 장소 3곳"
+              },
+              "me": {
+                "title": "나는 — 연애할 때의 나",
+                "desc": "사귄 뒤 → 지금 → 싸움, 애인에게 보내는 사용설명서"
+              }
+            },
+            "married": {
+              "who": {
+                "title": "누구와 — 우리 둘",
+                "desc": "오래 편한 모습 체크리스트, 끌림 vs 오래, 궁합"
+              },
+              "when": {
+                "title": "언제 — 관계 시즌",
+                "desc": "깊어지는 해, 조심할 해, 카운트다운"
+              },
+              "where": {
+                "title": "어디서 — 데이트 지도",
+                "desc": "둘이 가면 잘 맞는 실제 장소 3곳"
+              },
+              "me": {
+                "title": "나는 — 연애할 때의 나",
+                "desc": "사귄 뒤 → 지금 → 싸움, 애인에게 보내는 사용설명서"
+              }
+            }
+          },
+          "speaker": {
+            "person": "그 사람",
+            "solo": "상대",
+            "dating": "연인",
+            "married": "배우자"
+          }
+        }
+      },
       "yearly": {
         "title": "{name}님의 {year}년 운세",
         "followUpName": "{year}년 운세",
@@ -827,6 +1278,7 @@
       "productNameYearly2027": "내년 운세 스포일러",
       "productNameLifetime": "인생 운세 스포일러",
       "productNamePastLife": "전생 운세 스포일러",
+      "productNameLove": "연애 운세 스포일러",
       "productNameCompatibility": "궁합 스포일러",
       "loading": "결제 준비 중...",
       "refundPolicy": "디지털 콘텐츠 특성상 결제 후 결과 확인 시 환불이 불가능합니다.",
@@ -835,6 +1287,7 @@
       "orderNameYearly2027": "{name}님의 내년 운세 스포일러",
       "orderNameLifetime": "{name}님의 인생 스포일러",
       "orderNamePastLife": "{name}님의 전생 운세 스포일러",
+      "orderNameLove": "{name}님의 연애 운세 스포일러",
       "orderNameCompatibility": "{nameA} X {nameB} 궁합 스포일러",
       "profileNotFound": "프로필을 찾을 수 없습니다.",
       "invalidFortuneType": "유효하지 않은 운세 유형입니다.",
@@ -2074,7 +2527,8 @@
         "title": "Pick a spoiler",
         "titleWithToday": "Pick other spoilers",
         "rewatch": "View again",
-        "ownedLabel": "Purchased, "
+        "ownedLabel": "Purchased, ",
+        "beta": "BETA"
       },
       "today": {
         "title": "Daily Fortune",
@@ -2082,7 +2536,7 @@
       },
       "lifetime": {
         "title": "Lifetime Fortune",
-        "subtitle": "Your flow to age 99"
+        "subtitle": "My whole life, spoiled"
       },
       "yearly": {
         "title": "This Year's Fortune",
@@ -2099,6 +2553,10 @@
       "pastLife": {
         "title": "Past Life Fortune",
         "subtitle": "Who you once were"
+      },
+      "love": {
+        "title": "Love Fortune",
+        "subtitle": "14 love types"
       },
       "faceReading": {
         "title": "Face Reading",
@@ -2511,6 +2969,452 @@
         "refresh": "Refresh",
         "loading": "Exploring your past life..."
       },
+      "love": {
+        "title": "{name}'s Love Fortune",
+        "interpretError": "We couldn't load your love fortune. Please try again in a moment.",
+        "ctaButton": "See the full spoiler (990 KRW)",
+        "previewTitle": "Love trailer",
+        "previewTeaser": "This was just the trailer. Where your situationships stall, the card you play in fights, and your next season of love are in the full version.",
+        "disclaimer": "These are tendencies read from your chart. Enjoy it for fun.",
+        "reviewButton": "Leave a review",
+        "shareButton": "Share",
+        "card": {
+          "label": "{name}'s love type",
+          "no": "No.{no} of 14",
+          "checklistTitle": "This is so me",
+          "good": "Best match",
+          "bad": "Tricky match",
+          "footer": "What's your type?"
+        },
+        "locked": {
+          "title": "Answered in the full version",
+          "desc": "Answers to these questions are ready in {name}'s chart.",
+          "srLocked": "Locked",
+          "groups": {
+            "me": "Me in love",
+            "people": "Who I'll meet",
+            "ahead": "What's ahead"
+          }
+        },
+        "some": {
+          "title": "Me in a situationship",
+          "question": "Where do things stall before it gets official?",
+          "oneLiner": "On the third date"
+        },
+        "skinship": {
+          "title": "Physical pace chart",
+          "question": "From holding hands to the first kiss, on which date?",
+          "score": "Pace {score}",
+          "low": "Relaxed",
+          "avg": "Average",
+          "high": "Straight ahead",
+          "moments": {
+            "0": "Holding hands",
+            "1": "First hug",
+            "2": "First kiss"
+          },
+          "expression": "How you show it",
+          "antidote": "When your paces differ"
+        },
+        "conflict": {
+          "title": "The card you play in fights",
+          "question": "Why do things always go wrong in the same place?",
+          "mine": "Your card",
+          "antidote": "Antidote"
+        },
+        "partner": {
+          "title": "Who you fall for vs who lasts",
+          "question": "Is the person you fall for the one you're comfortable with?",
+          "attract": "Who you fall for first",
+          "lasting": "Who feels easy for long"
+        },
+        "peach": {
+          "title": "Where sparks come in",
+          "question": "Where will a lasting connection start?",
+          "lasting": "Sparks that last",
+          "short": "Sparks that burn fast"
+        },
+        "seasons": {
+          "title": "Next season of love",
+          "question": "When in the next 3 years will new people come?",
+          "season": "Love season",
+          "rest": "Take a breath",
+          "normal": "As usual",
+          "yearChip": "{year}",
+          "todo": "To do that year"
+        },
+        "prescription": {
+          "title": "This season's love prescription",
+          "question": "So what should I try this week?",
+          "closing": "In one line"
+        },
+        "friend": {
+          "title": "What's your friend's type?",
+          "desc": "Send the link so your friend can see their type too",
+          "shareTitle": "What's my type?",
+          "shareDesc": "Just enter your birth date to get your love type like {name}"
+        },
+        "dex": {
+          "title": "14 love types",
+          "desc": "Set by the chart of the day you were born. What type is your friend?",
+          "mine": "My type",
+          "owner": "{name}"
+        },
+        "share": {
+          "cta": "Check my love fortune too",
+          "kakaoTitle": "{name}'s love type is ‘{type}’",
+          "ogTitle": "What is {name}'s love type?",
+          "ogTitleWithType": "{name}'s love type is ‘{type}’",
+          "ogDescription": "14 love types by birth date. What's yours?",
+          "ogDescriptionWithLine": "{line} · What's yours?"
+        },
+        "v2": {
+          "rarity": "{percent}% of charts — about {percent} in 100 people",
+          "chapterNo": "Chapter {no} · {label}",
+          "ch1": {
+            "solo": {
+              "label": "Who",
+              "title": "Your destined partner"
+            },
+            "together": {
+              "label": "With whom",
+              "title": "The two of you"
+            }
+          },
+          "ch2": {
+            "label": "When",
+            "solo": "Romance seasons",
+            "together": "Relationship seasons"
+          },
+          "ch3": {
+            "label": "Where",
+            "solo": "Romance map",
+            "together": "Date map"
+          },
+          "ch4": {
+            "label": "Me",
+            "title": "Me in love"
+          },
+          "ch5": {
+            "label": "So",
+            "title": "This season's prescription"
+          },
+          "followUpName": "Love fortune",
+          "ask": {
+            "solo": [
+              "Around which month will I meet them?",
+              "Why do I always fight over the same thing?",
+              "Will it work out with my crush?"
+            ],
+            "dating": [
+              "When will we start talking about marriage?",
+              "Why do we always fight over the same thing?",
+              "What dates suit us best?"
+            ],
+            "married": [
+              "What changes for us next year?",
+              "Why do we always fight over the same thing?",
+              "How can we feel the spark again?"
+            ]
+          },
+          "friend": {
+            "dating": "What type is your partner?",
+            "married": "What type is your spouse?"
+          },
+          "partner": {
+            "photoAlt": "AI-generated fictional person with {keywords}",
+            "aiBadge": "AI-generated fictional person",
+            "owner": "{name}'s destined partner",
+            "basis": "Why this face · {basis}. AI drew a fictional person from your chart reading; it is not a real person.",
+            "profile": "Partner profile",
+            "personality": "Personality",
+            "firstDate": "First date",
+            "catchphrase": "Often says",
+            "withMe": "With me",
+            "idealLabel": "My ideal type, out of 14",
+            "idealName": "No.{no} {name}",
+            "findFriend": "Know a ‘{name}’? Send the link",
+            "vsTitle": "Who you fall for vs. who lasts",
+            "vsTitleTogether": "What drew you vs. what makes it last",
+            "attract": "Who you fall for first",
+            "attractTogether": "What drew you at first",
+            "lasting": "Who lasts",
+            "lastingTogether": "What makes it last"
+          },
+          "us": {
+            "checkLabel": {
+              "partner": "Five traits of a partner you stay comfortable with",
+              "spouse": "Five traits of a spouse you stay comfortable with"
+            },
+            "checkTitle": {
+              "partner": "How many fit your partner now?",
+              "spouse": "How many fit your spouse now?"
+            },
+            "checkCount": {
+              "partner": "Matches with your partner",
+              "spouse": "Matches with your spouse"
+            },
+            "tipLabel": "If ‘{item}’ is empty",
+            "askPartner": {
+              "partner": "Ask your partner to check it",
+              "spouse": "Ask your spouse to check it"
+            },
+            "basis": "The five come from the stars in your partner and long-term palaces. You check them yourself; fewer matches doesn't mean you don't fit.",
+            "idealLabel": "My ideal type, out of 14",
+            "idealName": "No.{no} {name}",
+            "compatTitle": {
+              "partner": "See your compatibility with your partner's birthday",
+              "spouse": "See your compatibility with your spouse's birthday"
+            },
+            "compatDesc": {
+              "partner": "We read both charts together for a couple reading",
+              "spouse": "We read both charts together for a couple reading"
+            }
+          },
+          "when": {
+            "timerAria": "{days} days until the next season",
+            "unit": {
+              "days": "days",
+              "hours": "hours",
+              "minutes": "min",
+              "seconds": "sec"
+            },
+            "countNote": "It doesn't mean something happens that day; it's when a year of more chances begins",
+            "nowInSeason": {
+              "solo": "{year}: you're in a romance season now",
+              "together": "{year}: you're in a relationship season now"
+            },
+            "countLabel": {
+              "solo": "Until your next romance season",
+              "together": "Until your next relationship season"
+            },
+            "yearOnly": "{year}",
+            "countDate": {
+              "solo": "Opens at midnight on {m}/{d}/{y} (Lunar New Year)",
+              "together": "Opens at midnight on {m}/{d}/{y} (Lunar New Year)"
+            },
+            "noSeason": {
+              "solo": "The next few years are for taking care of yourself first",
+              "together": "The next few years are for building steady ground together"
+            },
+            "timelineTitle": {
+              "solo": "Romance seasons for the next 10 years",
+              "together": "Relationship seasons for the next 10 years"
+            },
+            "starsAria": "Strength {stars}",
+            "rest": {
+              "solo": "Rest",
+              "together": "Care"
+            },
+            "none": "Usual",
+            "legendSeason": "Deepening year",
+            "legendCaution": "Year of friction",
+            "restChip": "{year} {label}",
+            "seasonChip": "{year} {stars}",
+            "todo": "That year · {todo}",
+            "prepare": "Prepare · {todo}",
+            "reasonBasis": "Why · {reason}",
+            "reason": {
+              "yearPeachOnLove": "The romance stars of that year land on your love palaces",
+              "hongluanOnSpouse": "The star of serious bonds comes close to your partner palace",
+              "yearOnSpouse": "That year shines straight on your partner palace",
+              "sihuaLuToSpouse": "A smoothing transformation enters your partner palace that year",
+              "sihuaQuanToSpouse": "A leading transformation enters your partner palace that year",
+              "sihuaKeToSpouse": "A recognition transformation enters your partner palace that year",
+              "sihuaToMing": "A good transformation enters your own palace, so your charm stands out",
+              "dayunSihuaToSpouse": "Your current 10-year period also supports your partner palace",
+              "peachStarInYear": "An eye-catching star sits close to you that year"
+            }
+          },
+          "where": {
+            "regions": {
+              "capital": "Seoul area",
+              "gangwon": "Gangwon",
+              "chungcheong": "Daejeon·Chungcheong",
+              "gyeongbuk": "Daegu·Gyeongbuk",
+              "gyeongnam": "Busan·Ulsan·Gyeongnam",
+              "jeolla": "Gwangju·Jeolla",
+              "jeju": "Jeju"
+            },
+            "mapAria": "Places on the {region} map: {places}",
+            "kind": {
+              "solo": {
+                "lasting": "Lasting spark",
+                "short": "Quick spark"
+              },
+              "together": {
+                "lasting": "Cozy, linger-longer date",
+                "short": "Date that rekindles the spark"
+              }
+            },
+            "placeMeta": "{type} · {kind}",
+            "type": {
+              "food": "Food street",
+              "exercise": "Workout spot",
+              "culture": "Solo culture spot",
+              "hobby": "Hobby & show street",
+              "travel": "New neighborhood",
+              "cafe": "Cafe street",
+              "crowd": "Busy hangout",
+              "walk": "Walk for two"
+            },
+            "disclaimer": "We turned where your romance stars sit into place types and picked real places in an area set by your chart, for fun.",
+            "charmTitle": {
+              "solo": "Where your charm switches on",
+              "together": "When your charm shows to your partner"
+            },
+            "charmLasting": {
+              "solo": "Over time {percent}%",
+              "together": "Everyday routine {percent}%"
+            },
+            "charmShort": {
+              "solo": "At first sight {percent}%",
+              "together": "Trying new things {percent}%"
+            },
+            "regionPicked": {
+              "solo": "Your romance area, set by your chart",
+              "together": "Your date area, set by your chart"
+            }
+          },
+          "me": {
+            "act": "Act {no} · {arc}",
+            "arc": {
+              "solo": "Crush → Dating → Fights",
+              "dating": "First 3 months → Now → Fights",
+              "married": "When you met → Now → Fights"
+            },
+            "act1": {
+              "solo": "Crush",
+              "dating": "First 3 months",
+              "married": "When you met"
+            },
+            "act2": {
+              "solo": "Physical pace",
+              "dating": "Your physical closeness now",
+              "married": "Closeness after getting used to each other"
+            },
+            "oneLiner": "Try this time",
+            "gauge": {
+              "solo": "Physical pace {score}",
+              "together": "Physical affection {score}"
+            },
+            "expression": "How you show your feelings",
+            "speedDiff": "When your pace differs",
+            "conflictMine": "The card you play in a fight",
+            "antidote": "Antidote",
+            "manualTitle": "{name}: user manual",
+            "manualTo": {
+              "solo": "For my next partner",
+              "dating": "For my partner",
+              "married": "For my spouse"
+            },
+            "likes": "I love it when you",
+            "hard": "This is hard for me",
+            "soothe": "If I seem hurt",
+            "manualSend": {
+              "solo": "Share the manual",
+              "dating": "Send it to your partner",
+              "married": "Send it to your spouse"
+            }
+          },
+          "prescription": {
+            "closing": "In one line"
+          },
+          "teaser": {
+            "usLabel": "The two of you",
+            "usTitle": {
+              "partner": "Your long-term match: how much does your partner fit?",
+              "spouse": "Your long-term match: how much does your spouse fit?"
+            },
+            "usFirst": "The first of five your chart picked",
+            "usNote": {
+              "partner": "Check the other four with your partner in the full reading.",
+              "spouse": "Check the other four with your spouse in the full reading."
+            },
+            "partnerLabel": "Destined partner",
+            "partnerTitle": "The partner your chart drew",
+            "photoAlt": "Blurred AI-generated fictional person",
+            "photoLock": "Revealed in the full reading",
+            "aiBadge": "AI-generated fictional person",
+            "firstImpression": "First impression",
+            "mood": "Vibe",
+            "catchphrase": "Catchphrase",
+            "seasonLabel": {
+              "solo": "Romance seasons",
+              "dating": "Relationship seasons",
+              "married": "Relationship seasons"
+            },
+            "seasonTitle": {
+              "solo": "In the next 10 years, <big>{count}</big> romance seasons",
+              "dating": "In the next 10 years, <big>{count}</big> years that deepen your bond",
+              "married": "In the next 10 years, <big>{count}</big> years that refresh your marriage"
+            },
+            "seasonNote": "Which years and the countdown are in the full reading."
+          },
+          "locked": {
+            "solo": {
+              "who": {
+                "title": "Who — your destined partner",
+                "desc": "Their face, personality, and your ideal type"
+              },
+              "when": {
+                "title": "When — romance seasons",
+                "desc": "10-year timeline, countdown, love seasons by age"
+              },
+              "where": {
+                "title": "Where — romance map",
+                "desc": "3 real places where it could begin"
+              },
+              "me": {
+                "title": "Me — me in love",
+                "desc": "Crush → dating → fights, my user manual"
+              }
+            },
+            "dating": {
+              "who": {
+                "title": "With whom — the two of you",
+                "desc": "Long-term checklist, attraction vs. lasting, compatibility"
+              },
+              "when": {
+                "title": "When — relationship seasons",
+                "desc": "Deepening years, years of friction, countdown"
+              },
+              "where": {
+                "title": "Where — date map",
+                "desc": "3 real places that suit you two"
+              },
+              "me": {
+                "title": "Me — me in love",
+                "desc": "Early days → now → fights, a manual for your partner"
+              }
+            },
+            "married": {
+              "who": {
+                "title": "With whom — the two of you",
+                "desc": "Long-term checklist, attraction vs. lasting, compatibility"
+              },
+              "when": {
+                "title": "When — relationship seasons",
+                "desc": "Deepening years, years of friction, countdown"
+              },
+              "where": {
+                "title": "Where — date map",
+                "desc": "3 real places that suit you two"
+              },
+              "me": {
+                "title": "Me — me in love",
+                "desc": "Early days → now → fights, a manual for your partner"
+              }
+            }
+          },
+          "speaker": {
+            "person": "Them",
+            "solo": "Them",
+            "dating": "Partner",
+            "married": "Spouse"
+          }
+        }
+      },
       "yearly": {
         "title": "{name}'s {year} Fortune",
         "followUpName": "{year} Fortune",
@@ -2670,6 +3574,7 @@
       "productNameYearly2027": "Next Year's Fortune Spoiler",
       "productNameLifetime": "Lifetime Fortune Spoiler",
       "productNamePastLife": "Past Life Fortune Spoiler",
+      "productNameLove": "Love Fortune Spoiler",
       "productNameCompatibility": "Compatibility Spoiler",
       "loading": "Preparing payment...",
       "refundPolicy": "Due to the nature of digital content, refunds are not available after viewing the results.",
@@ -2678,6 +3583,7 @@
       "orderNameYearly2027": "{name}'s Next Year Fortune Spoiler",
       "orderNameLifetime": "{name}'s Life Spoiler",
       "orderNamePastLife": "{name}'s Past Life Fortune Spoiler",
+      "orderNameLove": "{name}'s Love Fortune Spoiler",
       "orderNameCompatibility": "{nameA} X {nameB} Compatibility Spoiler",
       "profileNotFound": "Profile not found.",
       "invalidFortuneType": "Invalid fortune type.",
@@ -3917,7 +4823,8 @@
         "title": "スポイラーを選ぶ",
         "titleWithToday": "ほかのスポイラーを選ぶ",
         "rewatch": "もう一度見る",
-        "ownedLabel": "購入済み、"
+        "ownedLabel": "購入済み、",
+        "beta": "BETA"
       },
       "today": {
         "title": "今日の運勢",
@@ -3925,7 +4832,7 @@
       },
       "lifetime": {
         "title": "人生運勢",
-        "subtitle": "99歳までの流れ"
+        "subtitle": "人生まるごとネタバレ"
       },
       "yearly": {
         "title": "今年の運勢",
@@ -3942,6 +4849,10 @@
       "pastLife": {
         "title": "前世占い",
         "subtitle": "前世の自分"
+      },
+      "love": {
+        "title": "恋愛運勢",
+        "subtitle": "恋愛タイプ14種"
       },
       "faceReading": {
         "title": "顔相占い",
@@ -4354,6 +5265,452 @@
         "refresh": "再読み込み",
         "loading": "前世を探索しています..."
       },
+      "love": {
+        "title": "{name}さんの恋愛運勢",
+        "interpretError": "恋愛運勢を読み込めませんでした。しばらくしてからもう一度お試しください。",
+        "ctaButton": "全部のネタバレを見る (990ウォン)",
+        "previewTitle": "恋愛予告編",
+        "previewTeaser": "ここまでは「予告編」です。曖昧な関係で止まるところ、ケンカで出すカード、次の出会いの季節は本編でネタバレします。",
+        "disclaimer": "命盤から見た傾向です。楽しみとしてご覧ください。",
+        "reviewButton": "レビューを書く",
+        "shareButton": "シェアする",
+        "card": {
+          "label": "{name}さんの恋愛タイプ",
+          "no": "No.{no} · 14種のうち",
+          "checklistTitle": "これ完全に私",
+          "good": "相性のいいタイプ",
+          "bad": "すれ違いやすいタイプ",
+          "footer": "あなたは何タイプ?"
+        },
+        "locked": {
+          "title": "本編でお答えします",
+          "desc": "{name}さんの命盤から、この質問の答えが用意できています。",
+          "srLocked": "ロック中",
+          "groups": {
+            "me": "恋愛中の私",
+            "people": "出会う人",
+            "ahead": "これから"
+          }
+        },
+        "some": {
+          "title": "曖昧な関係の私",
+          "question": "曖昧な段階でどこで止まる?",
+          "oneLiner": "3回目のデートで"
+        },
+        "skinship": {
+          "title": "スキンシップ進度表",
+          "question": "手をつなぐのから初キスまで、何回目のデート?",
+          "score": "進度 {score}",
+          "low": "のんびり",
+          "avg": "平均",
+          "high": "直進",
+          "moments": {
+            "0": "手をつなぐ",
+            "1": "初ハグ",
+            "2": "初キス"
+          },
+          "expression": "気持ちの伝え方",
+          "antidote": "ペースが違うとき"
+        },
+        "conflict": {
+          "title": "ケンカで出すカード",
+          "question": "なぜいつも同じところでこじれる?",
+          "mine": "私が出すカード",
+          "antidote": "解毒剤"
+        },
+        "partner": {
+          "title": "惹かれる人 vs 長く続く人",
+          "question": "惹かれる人と楽な人は同じ?",
+          "attract": "最初に惹かれる人",
+          "lasting": "長く楽な人"
+        },
+        "peach": {
+          "title": "ときめきが入ってくる場所",
+          "question": "どこで長く続く縁が生まれる?",
+          "lasting": "長く続くときめき",
+          "short": "短く燃えるときめき"
+        },
+        "seasons": {
+          "title": "次の出会いの季節",
+          "question": "これから3年のうち、いつ新しい縁が多く来る?",
+          "season": "出会いの季節",
+          "rest": "ひと休み",
+          "normal": "いつも通り",
+          "yearChip": "{year}年",
+          "todo": "その年にすること"
+        },
+        "prescription": {
+          "title": "今シーズンの恋愛処方",
+          "question": "で、今週は何をしてみればいい?",
+          "closing": "ひとことで"
+        },
+        "friend": {
+          "title": "友だちは何タイプ?",
+          "desc": "リンクを送れば友だちも自分のタイプを見られます",
+          "shareTitle": "私は何タイプ?",
+          "shareDesc": "生年月日を入れるだけで、{name}さんのように恋愛タイプが出ます"
+        },
+        "dex": {
+          "title": "恋愛タイプ14種",
+          "desc": "生まれた日の命盤で決まります。友だちは何タイプ?",
+          "mine": "私のタイプ",
+          "owner": "{name}さん"
+        },
+        "share": {
+          "cta": "私の恋愛運勢も見てみる",
+          "kakaoTitle": "{name}さんの恋愛タイプは「{type}」",
+          "ogTitle": "{name}さんの恋愛タイプは?",
+          "ogTitleWithType": "{name}さんの恋愛タイプは「{type}」",
+          "ogDescription": "生まれた日で見る恋愛タイプ14種。あなたは何タイプ?",
+          "ogDescriptionWithLine": "{line} · あなたは何タイプ?"
+        },
+        "v2": {
+          "rarity": "命盤ベースで{percent}% ・100人に{percent}人のタイプ",
+          "chapterNo": "第{no}章・{label}",
+          "ch1": {
+            "solo": {
+              "label": "誰と",
+              "title": "運命の相手"
+            },
+            "together": {
+              "label": "誰と",
+              "title": "ふたり"
+            }
+          },
+          "ch2": {
+            "label": "いつ",
+            "solo": "縁のシーズン",
+            "together": "関係のシーズン"
+          },
+          "ch3": {
+            "label": "どこで",
+            "solo": "縁のマップ",
+            "together": "デートマップ"
+          },
+          "ch4": {
+            "label": "わたし",
+            "title": "恋するときのわたし"
+          },
+          "ch5": {
+            "label": "だから",
+            "title": "今シーズンの処方"
+          },
+          "followUpName": "恋愛運",
+          "ask": {
+            "solo": [
+              "その人には何月ごろ会える？",
+              "なぜいつも同じところでケンカするの？",
+              "気になる人とうまくいく？"
+            ],
+            "dating": [
+              "結婚の話はいつ出る？",
+              "なぜいつも同じところでケンカするの？",
+              "恋人と合うデートは？"
+            ],
+            "married": [
+              "来年、夫婦で何が変わる？",
+              "なぜいつも同じところでケンカするの？",
+              "配偶者ともう一度ときめくには？"
+            ]
+          },
+          "friend": {
+            "dating": "恋人は何タイプ？",
+            "married": "配偶者は何タイプ？"
+          },
+          "partner": {
+            "photoAlt": "{keywords}の印象のAI架空人物の写真",
+            "aiBadge": "AIで作った架空の人物",
+            "owner": "{name}さんの運命の相手",
+            "basis": "この顔の根拠・{basis}。命盤の解釈をもとにAIが描いた架空の人物で、実在の人物とは関係ありません。",
+            "profile": "相手のプロフィール",
+            "personality": "性格",
+            "firstDate": "初デート",
+            "catchphrase": "口ぐせ",
+            "withMe": "わたしといるとき",
+            "idealLabel": "わたしの理想のタイプは14種中",
+            "idealName": "No.{no} {name}",
+            "findFriend": "友だちに「{name}」はいる？リンクを送る",
+            "vsTitle": "惹かれる人 vs 長続きする人",
+            "vsTitleTogether": "惹かれた姿 vs 長続きさせる姿",
+            "attract": "最初に惹かれる人",
+            "attractTogether": "最初に惹かれた姿",
+            "lasting": "長続きする人",
+            "lastingTogether": "長続きさせる姿"
+          },
+          "us": {
+            "checkLabel": {
+              "partner": "長く心地よくいられる恋人の5つの姿",
+              "spouse": "長く心地よくいられる配偶者の5つの姿"
+            },
+            "checkTitle": {
+              "partner": "今の恋人といくつ重なる？",
+              "spouse": "今の配偶者といくつ重なる？"
+            },
+            "checkCount": {
+              "partner": "恋人と重なる数",
+              "spouse": "配偶者と重なる数"
+            },
+            "tipLabel": "「{item}」が空いているなら",
+            "askPartner": {
+              "partner": "恋人にチェックしてもらう",
+              "spouse": "配偶者にチェックしてもらう"
+            },
+            "basis": "5つは夫妻宮と長続きする関係を見る宮の星から出ています。チェックはご自身で。少なくても合わないという意味ではありません。",
+            "idealLabel": "わたしの理想のタイプは14種中",
+            "idealName": "No.{no} {name}",
+            "compatTitle": {
+              "partner": "恋人の生年月日でふたりの相性を見る",
+              "spouse": "配偶者の生年月日でふたりの相性を見る"
+            },
+            "compatDesc": {
+              "partner": "ふたつの命盤を並べて恋人の相性を読み解きます",
+              "spouse": "ふたつの命盤を並べて夫婦の相性を読み解きます"
+            }
+          },
+          "when": {
+            "timerAria": "次のシーズンまで{days}日",
+            "unit": {
+              "days": "日",
+              "hours": "時間",
+              "minutes": "分",
+              "seconds": "秒"
+            },
+            "countNote": "その日に何かが起きるのではなく、チャンスが増える年が始まるときです",
+            "nowInSeason": {
+              "solo": "{year}年、今が縁のシーズンです",
+              "together": "{year}年、今が関係のシーズンです"
+            },
+            "countLabel": {
+              "solo": "次の縁のシーズンまで",
+              "together": "次の関係のシーズンまで"
+            },
+            "yearOnly": "{year}年",
+            "countDate": {
+              "solo": "{y}年{m}月{d}日（旧正月）0時に縁のシーズンが始まります",
+              "together": "{y}年{m}月{d}日（旧正月）0時に関係のシーズンが始まります"
+            },
+            "noSeason": {
+              "solo": "これから数年は自分を先に大切にする時期です",
+              "together": "これから数年はふたりで地固めする時期です"
+            },
+            "timelineTitle": {
+              "solo": "これから10年の縁のシーズン",
+              "together": "これから10年の関係のシーズン"
+            },
+            "starsAria": "強さ{stars}",
+            "rest": {
+              "solo": "休み",
+              "together": "注意"
+            },
+            "none": "いつも通り",
+            "legendSeason": "深まる年",
+            "legendCaution": "ぶつかりやすい年",
+            "restChip": "{year} {label}",
+            "seasonChip": "{year} {stars}",
+            "todo": "その年にすること・{todo}",
+            "prepare": "前もってすること・{todo}",
+            "reasonBasis": "根拠・{reason}",
+            "reason": {
+              "yearPeachOnLove": "その年、ときめきを呼ぶ星が恋愛の宮に入ります",
+              "hongluanOnSpouse": "真剣な縁を示す星が夫妻宮の近くに来ます",
+              "yearOnSpouse": "その年が夫妻宮をまっすぐ照らします",
+              "sihuaLuToSpouse": "その年、物事が運ぶ気（化禄）が夫妻宮に入ります",
+              "sihuaQuanToSpouse": "その年、恋をリードする気（化権）が夫妻宮に入ります",
+              "sihuaKeToSpouse": "その年、恋が周りに良く知られる気（化科）が夫妻宮に入ります",
+              "sihuaToMing": "その年、自分の宮に良い気が入り魅力が目立ちます",
+              "dayunSihuaToSpouse": "今の10年（大運）も夫妻宮を後押しします",
+              "peachStarInYear": "その年、目を引く星がそばにあります"
+            }
+          },
+          "where": {
+            "regions": {
+              "capital": "首都圏",
+              "gangwon": "江原",
+              "chungcheong": "大田・忠清",
+              "gyeongbuk": "大邱・慶北",
+              "gyeongnam": "釜山・蔚山・慶南",
+              "jeolla": "光州・全羅",
+              "jeju": "済州"
+            },
+            "mapAria": "{region}の地図上の場所：{places}",
+            "kind": {
+              "solo": {
+                "lasting": "長続きするときめき",
+                "short": "短く燃えるときめき"
+              },
+              "together": {
+                "lasting": "のんびり長くいるデート",
+                "short": "ときめきを再び灯すデート"
+              }
+            },
+            "placeMeta": "{type}・{kind}",
+            "type": {
+              "food": "グルメ通り",
+              "exercise": "運動スポット",
+              "culture": "一人で楽しむ文化空間",
+              "hobby": "趣味・公演の街",
+              "travel": "初めて行く街",
+              "cafe": "カフェ通り",
+              "crowd": "みんなで集まる繁華街",
+              "walk": "二人で歩く散歩道"
+            },
+            "disclaimer": "命盤の縁の星がある宮を場所のタイプに置き換え、命盤で決めたエリアの実在の場所で演出しました。楽しんでご覧ください。",
+            "charmTitle": {
+              "solo": "魅力が灯る場所",
+              "together": "恋人の前で魅力が灯るとき"
+            },
+            "charmLasting": {
+              "solo": "長く会う場 {percent}%",
+              "together": "慣れた日常 {percent}%"
+            },
+            "charmShort": {
+              "solo": "一目ぼれの場 {percent}%",
+              "together": "初めてのこと {percent}%"
+            },
+            "regionPicked": {
+              "solo": "命盤が決めた縁のエリア",
+              "together": "命盤が決めたデートエリア"
+            }
+          },
+          "me": {
+            "act": "第{no}幕・{arc}",
+            "arc": {
+              "solo": "片思い → 恋愛 → ケンカ",
+              "dating": "付き合って3か月 → 今 → ケンカ",
+              "married": "出会った頃 → 今 → ケンカ"
+            },
+            "act1": {
+              "solo": "片思い",
+              "dating": "付き合って3か月",
+              "married": "出会った頃"
+            },
+            "act2": {
+              "solo": "スキンシップの進み方",
+              "dating": "今のふたりのスキンシップ",
+              "married": "慣れた後のスキンシップ"
+            },
+            "oneLiner": "今回はこうしてみて",
+            "gauge": {
+              "solo": "スキンシップの進度 {score}",
+              "together": "スキンシップの表現 {score}"
+            },
+            "expression": "気持ちの伝え方",
+            "speedDiff": "ペースが違うとき",
+            "conflictMine": "ケンカのとき出すカード",
+            "antidote": "解毒剤",
+            "manualTitle": "{name}の取扱説明書",
+            "manualTo": {
+              "solo": "次の恋人へ",
+              "dating": "今の恋人へ",
+              "married": "配偶者へ"
+            },
+            "likes": "こうしてくれるとうれしい",
+            "hard": "これは苦手です",
+            "soothe": "さみしそうなら",
+            "manualSend": {
+              "solo": "説明書をシェア",
+              "dating": "恋人に説明書を送る",
+              "married": "配偶者に説明書を送る"
+            }
+          },
+          "prescription": {
+            "closing": "ひとことで"
+          },
+          "teaser": {
+            "usLabel": "ふたり",
+            "usTitle": {
+              "partner": "長く心地よい恋人像、今の恋人といくつ重なる？",
+              "spouse": "長く心地よい配偶者像、今の配偶者といくつ重なる？"
+            },
+            "usFirst": "命盤が選んだ5つのうち1つ目",
+            "usNote": {
+              "partner": "残り4つは本編で恋人と一緒にチェック。",
+              "spouse": "残り4つは本編で配偶者と一緒にチェック。"
+            },
+            "partnerLabel": "運命の相手",
+            "partnerTitle": "命盤が描いた運命の相手",
+            "photoAlt": "ぼかしたAI架空人物の写真",
+            "photoLock": "本編ではっきり公開",
+            "aiBadge": "AIで作った架空の人物",
+            "firstImpression": "第一印象",
+            "mood": "雰囲気",
+            "catchphrase": "口ぐせ",
+            "seasonLabel": {
+              "solo": "縁のシーズン",
+              "dating": "関係のシーズン",
+              "married": "関係のシーズン"
+            },
+            "seasonTitle": {
+              "solo": "これから10年、縁のシーズンが<big>{count}</big>回",
+              "dating": "これから10年、ふたりが深まる年が<big>{count}</big>回",
+              "married": "これから10年、夫婦が新しくなる年が<big>{count}</big>回"
+            },
+            "seasonNote": "どの年か、次のシーズンまでの時間は本編で。"
+          },
+          "locked": {
+            "solo": {
+              "who": {
+                "title": "誰を — 運命の相手",
+                "desc": "どんな顔、どんな性格、理想は何番タイプ？"
+              },
+              "when": {
+                "title": "いつ — 縁のシーズン",
+                "desc": "10年タイムライン、カウントダウン、年代別の季節"
+              },
+              "where": {
+                "title": "どこで — 縁のマップ",
+                "desc": "縁が生まれる実在の場所3つ"
+              },
+              "me": {
+                "title": "わたし — 恋するときのわたし",
+                "desc": "片思い → 恋愛 → ケンカ、取扱説明書"
+              }
+            },
+            "dating": {
+              "who": {
+                "title": "誰と — ふたり",
+                "desc": "長続きチェックリスト、惹かれる vs 長続き、相性"
+              },
+              "when": {
+                "title": "いつ — 関係のシーズン",
+                "desc": "深まる年、注意の年、カウントダウン"
+              },
+              "where": {
+                "title": "どこで — デートマップ",
+                "desc": "ふたりに合う実在の場所3つ"
+              },
+              "me": {
+                "title": "わたし — 恋するときのわたし",
+                "desc": "付き合ってから → 今 → ケンカ、恋人への取扱説明書"
+              }
+            },
+            "married": {
+              "who": {
+                "title": "誰と — ふたり",
+                "desc": "長続きチェックリスト、惹かれる vs 長続き、相性"
+              },
+              "when": {
+                "title": "いつ — 関係のシーズン",
+                "desc": "深まる年、注意の年、カウントダウン"
+              },
+              "where": {
+                "title": "どこで — デートマップ",
+                "desc": "ふたりに合う実在の場所3つ"
+              },
+              "me": {
+                "title": "わたし — 恋するときのわたし",
+                "desc": "付き合ってから → 今 → ケンカ、恋人への取扱説明書"
+              }
+            }
+          },
+          "speaker": {
+            "person": "その人",
+            "solo": "相手",
+            "dating": "恋人",
+            "married": "配偶者"
+          }
+        }
+      },
       "yearly": {
         "title": "{name}さんの{year}年運勢",
         "followUpName": "{year}年運勢",
@@ -4513,6 +5870,7 @@
       "productNameYearly2027": "来年の運勢ネタバレ",
       "productNameLifetime": "人生運勢ネタバレ",
       "productNamePastLife": "前世運勢ネタバレ",
+      "productNameLove": "恋愛運勢ネタバレ",
       "productNameCompatibility": "相性ネタバレ",
       "loading": "決済準備中...",
       "refundPolicy": "デジタルコンテンツの特性上、決済後に結果を確認すると返金ができません。",
@@ -4521,6 +5879,7 @@
       "orderNameYearly2027": "{name}さんの来年の運勢ネタバレ",
       "orderNameLifetime": "{name}さんの人生ネタバレ",
       "orderNamePastLife": "{name}さんの前世運勢ネタバレ",
+      "orderNameLove": "{name}さんの恋愛運勢ネタバレ",
       "orderNameCompatibility": "{nameA} X {nameB} 相性ネタバレ",
       "profileNotFound": "プロフィールが見つかりません。",
       "invalidFortuneType": "無効な運勢タイプです。",

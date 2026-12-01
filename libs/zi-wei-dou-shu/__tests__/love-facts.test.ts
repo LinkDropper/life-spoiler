@@ -1,8 +1,15 @@
+import { existsSync } from "fs";
+import { join } from "path";
+
 import {
   LOVE_PARTNER_FACTS,
   LOVE_SELF_FACTS,
   PEACH_BLOSSOM_FACTS,
 } from "../constants/lifetime-facts";
+import {
+  LOVE_TYPE_MATCH,
+  LOVE_TYPES,
+} from "../constants/lifetime-facts/love-deep-facts";
 import type { LoveFact } from "../constants/lifetime-facts/types";
 import { MAIN_STAR_NAMES } from "../constants/stars";
 
@@ -53,6 +60,61 @@ describe("연애 재료 표", () => {
       for (const table of [LOVE_SELF_FACTS, LOVE_PARTNER_FACTS]) {
         expect(table[star].energy.lens).not.toBe(table[star].caution.lens);
       }
+    }
+  });
+});
+
+describe("LOVE_TYPES (연애 유형 14종)", () => {
+  const types = MAIN_STAR_NAMES.map((star) => LOVE_TYPES[star]);
+
+  it("주성 14개마다 번호 1~14가 하나씩 붙는다", () => {
+    expect(types.map((t) => t.no).sort((a, b) => a - b)).toEqual(
+      Array.from({ length: 14 }, (_, i) => i + 1)
+    );
+  });
+
+  it("유형명과 이미지는 겹치지 않는다", () => {
+    expect(new Set(types.map((t) => t.name)).size).toBe(14);
+    expect(new Set(types.map((t) => t.image)).size).toBe(14);
+  });
+
+  it("이미지 파일이 public/images/love/types에 있다", () => {
+    for (const t of types) {
+      expect(
+        existsSync(
+          join(process.cwd(), "public/images/love/types", `${t.image}.png`)
+        )
+      ).toBe(true);
+    }
+  });
+
+  it("유형명·한 줄·태그에 자미두수 용어를 쓰지 않는다", () => {
+    for (const t of types) {
+      expect([t.name, t.line, ...t.tags].join(" ")).not.toMatch(FORBIDDEN);
+    }
+  });
+});
+
+describe("LOVE_TYPE_MATCH (잘 맞는·안 맞는 유형)", () => {
+  it("자기 자신이나 good과 같은 유형을 bad로 두지 않는다", () => {
+    for (const star of MAIN_STAR_NAMES) {
+      const { good, bad } = LOVE_TYPE_MATCH[star];
+      expect(good).not.toBe(star);
+      expect(bad).not.toBe(star);
+      expect(bad).not.toBe(good);
+    }
+  });
+
+  it("잘 맞는 유형은 서로 짝이다", () => {
+    for (const star of MAIN_STAR_NAMES) {
+      expect(LOVE_TYPE_MATCH[LOVE_TYPE_MATCH[star].good].good).toBe(star);
+    }
+  });
+
+  it("이유 문장에 자미두수 용어를 쓰지 않는다", () => {
+    for (const star of MAIN_STAR_NAMES) {
+      const { goodWhy, badWhy } = LOVE_TYPE_MATCH[star];
+      expect(`${goodWhy} ${badWhy}`).not.toMatch(FORBIDDEN);
     }
   });
 });

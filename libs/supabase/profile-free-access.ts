@@ -55,6 +55,7 @@ export const getProfileFreeAccessMap = async (
     yearly_2027: { granted: false, expiresAt: null, grantedBy: null },
     compatibility: { granted: false, expiresAt: null, grantedBy: null },
     past_life: { granted: false, expiresAt: null, grantedBy: null },
+    love: { granted: false, expiresAt: null, grantedBy: null },
   };
 
   for (const access of accessList) {

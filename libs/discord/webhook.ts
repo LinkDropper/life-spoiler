@@ -131,7 +131,9 @@ export const sendPaymentNotification = async (
         ? `${year ?? resolveTargetYear(fortuneType)} 신년운세`
         : fortuneType === "past_life"
           ? "전생운세"
-          : "평생운세";
+          : fortuneType === "love"
+            ? "연애운세"
+            : "평생운세";
   const formattedAmount =
     currency === "USD"
       ? `$${amount.toFixed(2)}`
@@ -339,6 +341,7 @@ const FORTUNE_TYPE_LABELS: Record<string, string> = {
   yearly: "올해운세",
   yearly_2027: "내년운세",
   past_life: "전생운세",
+  love: "연애운세",
   compatibility: "궁합",
   face_spoiler: "관상스포",
 };

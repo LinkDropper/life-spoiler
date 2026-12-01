@@ -1,0 +1,200 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.section:lang(ko),
+.seasonBox:lang(ko) {
+  word-break: keep-all;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-primary-secondary, #ffdde6);
+}
+
+.title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.caption {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.photo {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #1a2135;
+}
+
+.photoImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(18px);
+  transform: scale(1.15);
+}
+
+.photoEmpty {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 38%,
+    rgba(255, 204, 217, 0.3),
+    transparent 60%
+  );
+  filter: blur(8px);
+}
+
+.photoLock {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(12, 18, 32, 0.25);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.aiBadge {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 3px 8px;
+  border-radius: 100px;
+  background: rgba(0, 0, 0, 0.6);
+  font-size: 12px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  row-gap: 8px;
+  column-gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.facts dt {
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.facts dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.blurText {
+  filter: blur(5px);
+  user-select: none;
+}
+
+.checkBox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+}
+
+.check,
+.checkDim {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  border: 1.5px solid #ffccd9;
+  border-radius: 6px;
+}
+
+.checkDim {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.checkText {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.blurRows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  filter: blur(3px);
+}
+
+.blurLine {
+  flex: 1;
+  height: 14px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.seasonBox {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 32px;
+  padding: 20px 16px;
+  border: 1px solid rgba(255, 204, 217, 0.25);
+  border-radius: 12px;
+  background: rgba(255, 204, 217, 0.08);
+}
+
+.bigNumber {
+  font-size: 34px;
+  color: var(--primitive-primary, #ffccd9);
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 3px;
+  filter: blur(2px);
+}
+
+.stripCell {
+  height: 34px;
+  border-radius: 4px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 204, 217, 0.45),
+    rgba(255, 255, 255, 0.08)
+  );
+}

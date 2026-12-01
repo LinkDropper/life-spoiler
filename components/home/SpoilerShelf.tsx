@@ -15,17 +15,32 @@ import type { ProfileWithFortunes } from "@/libs/stores/profile";
 import styles from "./SpoilerShelf.module.css";
 
 interface ShelfItem {
-  key: "lifetime" | "yearly2027" | "compatibility" | "pastLife" | "faceReading";
+  key:
+    | "love"
+    | "lifetime"
+    | "yearly2027"
+    | "compatibility"
+    | "pastLife"
+    | "faceReading";
   /** 프로필별 운세면 운세 종류, 아니면(궁합·관상) 고정 경로 */
   target: { fortune: PaidFortuneRouteType } | { href: string };
   image: string;
   /** 이미지마다 여백이 달라 시각 크기를 맞추기 위한 배율 */
   scale: number;
   masked?: boolean;
+  /** 새로 열어 아직 다듬는 중인 운세 (오른쪽 위 BETA 태그) */
+  beta?: boolean;
 }
 
 /** 2026 올해 운세는 연말이라 진열장에서 내리고 홈 맨 끝 "지난 운세"(PastFortunes)로 옮겼다 */
 const SHELF_ITEMS: ShelfItem[] = [
+  {
+    key: "love",
+    target: { fortune: "love" },
+    image: "love",
+    scale: 1,
+    beta: true,
+  },
   {
     key: "lifetime",
     target: { fortune: "lifetime" },
@@ -89,7 +104,7 @@ export const SpoilerShelf = ({ profile }: SpoilerShelfProps) => {
   return (
     <ul className={styles.shelf}>
       {SHELF_ITEMS.map((item) => {
-        const { key, image, scale, masked } = item;
+        const { key, image, scale, masked, beta } = item;
         const { href, isOwned } = resolveItem(item, profile);
 
         return (
@@ -101,6 +116,7 @@ export const SpoilerShelf = ({ profile }: SpoilerShelfProps) => {
               }
             >
               {isOwned && <i className={styles.lamp} aria-hidden="true" />}
+              {beta && <span className={styles.beta}>{t("shelf.beta")}</span>}
               <span className={styles.stage}>
                 <Image
                   src={`/images/home/objects/${image}.png`}

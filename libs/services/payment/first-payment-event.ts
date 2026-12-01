@@ -28,6 +28,7 @@ export const FIRST_PAYMENT_EVENT = {
     "yearly_2027",
     "compatibility",
     "past_life",
+    "love",
   ] as FortuneType[],
 } as const;
 

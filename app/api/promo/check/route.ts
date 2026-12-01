@@ -13,6 +13,7 @@ const QuerySchema = z.object({
     "past_life",
     "compatibility",
     "yearly_2027",
+    "love",
   ]),
 });
 
