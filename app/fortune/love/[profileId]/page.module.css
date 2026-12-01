@@ -179,3 +179,18 @@
   text-align: center;
   color: var(--color-text-secondary, rgba(255, 255, 255, 0.7));
 }
+
+/* 이미지 저장·카카오 공유용 카드. 화면 밖에 그려 캡처만 한다 (다른 운세 프로필 카드 이미지와 같은 크기·바탕) */
+.cardImageHolder {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cardImage {
+  width: 375px;
+  padding: 40px 16px;
+  background: linear-gradient(180deg, #0c1220 0%, #2e1431 100%);
+}

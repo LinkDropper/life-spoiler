@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
@@ -28,8 +28,10 @@ import {
   LoveWhenChapter,
   LoveWhereChapter,
 } from "@/components/fortune/love";
+import EventSection from "@/components/landing/EventSection";
 import { useLoveFortune } from "@/libs/hooks/fortune";
-import { shareToKakao } from "@/libs/kakao";
+import { useImageDownload } from "@/libs/hooks/useImageDownload";
+import { shareToKakao, shareToKakaoWithImage } from "@/libs/kakao";
 import { useUser } from "@/libs/stores/user";
 
 import styles from "./page.module.css";
@@ -51,6 +53,24 @@ export default function LoveFortunePage() {
   const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [showCopyToast, setShowCopyToast] = useState(false);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // 유형 카드 이미지 공유 (다른 운세 프로필 카드 공유와 같은 흐름)
+  const [isCardShareOpen, setIsCardShareOpen] = useState(false);
+  const [showCardImage, setShowCardImage] = useState(false);
+  const cardTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const {
+    ref: cardImageRef,
+    download: downloadCardImage,
+    toBlob: cardImageToBlob,
+    isDownloading,
+  } = useImageDownload({ filename: "life_spoiler_love_type", pixelRatio: 2 });
+
+  useEffect(
+    () => () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (cardTimerRef.current) clearTimeout(cardTimerRef.current);
+    },
+    []
+  );
 
   const shareUrl = useCallback(
     () =>
@@ -87,6 +107,40 @@ export default function LoveFortunePage() {
     setIsShareOpen(false);
   }, [result, profile, shareUrl, t]);
 
+  // 숨긴 카드를 그린 뒤 이미지로 만들고, 끝나면 숨기고 창을 닫는다
+  const withCardImage = useCallback(async (run: () => Promise<void>) => {
+    setShowCardImage(true);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    try {
+      await run();
+    } finally {
+      cardTimerRef.current = setTimeout(() => {
+        setShowCardImage(false);
+        setIsCardShareOpen(false);
+      }, 500);
+    }
+  }, []);
+
+  const handleCardDownload = useCallback(
+    () => withCardImage(downloadCardImage),
+    [withCardImage, downloadCardImage]
+  );
+
+  const handleCardShareKakao = useCallback(
+    () =>
+      withCardImage(async () => {
+        if (!profile) return;
+        const blob = await cardImageToBlob();
+        if (!blob) return;
+        await shareToKakaoWithImage({
+          imageBlob: blob,
+          name: profile.name,
+          webDomain: shareUrl(),
+        });
+      }),
+    [withCardImage, cardImageToBlob, profile, shareUrl]
+  );
+
   if (isLoading) return <Loading />;
 
   if (error || !result || !profile) {
@@ -122,7 +176,11 @@ export default function LoveFortunePage() {
         />
 
         <div className={styles.cardWrap}>
-          <LoveTypeCard name={profile.name} card={result.card} />
+          <LoveTypeCard
+            name={profile.name}
+            card={result.card}
+            onShareClick={() => setIsCardShareOpen(true)}
+          />
           <p className={styles.rarity}>
             {t("v2.rarity", { percent: Math.round(sheet.rarity) })}
           </p>
@@ -205,7 +263,6 @@ export default function LoveFortunePage() {
             sheet={sheet}
             frame={frame}
             sections={sections}
-            onSendManual={() => setIsShareOpen(true)}
           />
         </LoveChapter>
 
@@ -254,6 +311,8 @@ export default function LoveFortunePage() {
         <LoveTypeDex myTypeNo={result.card.type.no} />
 
         <p className={styles.disclaimer}>{t("disclaimer")}</p>
+
+        <EventSection isResultPage />
       </main>
 
       <footer className={styles.footer}>
@@ -292,6 +351,25 @@ export default function LoveFortunePage() {
         showDownloadImage={false}
         showEventBanner={true}
       />
+
+      <ShareDrawer
+        isOpen={isCardShareOpen}
+        onClose={() => setIsCardShareOpen(false)}
+        title={t("card.share")}
+        showCopyLink={false}
+        showLine={false}
+        onShareKakao={handleCardShareKakao}
+        onDownloadImage={handleCardDownload}
+        isDownloading={isDownloading}
+      />
+
+      {showCardImage && (
+        <div className={styles.cardImageHolder} aria-hidden="true">
+          <div ref={cardImageRef} className={styles.cardImage}>
+            <LoveTypeCard name={profile.name} card={result.card} />
+          </div>
+        </div>
+      )}
 
       {showCopyToast && <CopyToast message={tCommon("copySuccess")} />}
     </div>

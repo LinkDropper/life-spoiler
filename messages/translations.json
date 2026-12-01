@@ -688,7 +688,8 @@
           "checklistTitle": "이거 완전 나잖아",
           "good": "잘 맞는 유형",
           "bad": "안 맞는 유형",
-          "footer": "너는 무슨 유형이야?"
+          "footer": "너는 무슨 유형이야?",
+          "share": "연애 유형 카드 이미지 공유하기"
         },
         "locked": {
           "title": "본편에서 답해 드려요",
@@ -2979,7 +2980,8 @@
           "checklistTitle": "This is so me",
           "good": "Best match",
           "bad": "Tricky match",
-          "footer": "What's your type?"
+          "footer": "What's your type?",
+          "share": "Share your love type card"
         },
         "locked": {
           "title": "Answered in the full version",
@@ -5270,7 +5272,8 @@
           "checklistTitle": "これ完全に私",
           "good": "相性のいいタイプ",
           "bad": "すれ違いやすいタイプ",
-          "footer": "あなたは何タイプ?"
+          "footer": "あなたは何タイプ?",
+          "share": "恋愛タイプカードの画像をシェア"
         },
         "locked": {
           "title": "本編でお答えします",
