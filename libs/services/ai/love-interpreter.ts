@@ -6,11 +6,18 @@ import {
 import type { PickedPlace } from "@/libs/fortune/love-map";
 import type { LovePlaceRegion } from "@/libs/fortune/love-places";
 import { calculateDayun } from "@/libs/zi-wei-dou-shu/calculators/dayun";
+import { buildLoveChartFacts } from "@/libs/zi-wei-dou-shu/calculators/love-chart-facts";
+import type {
+  ChartFact,
+  ChartFactGroup,
+} from "@/libs/zi-wei-dou-shu/calculators/love-chart-facts";
 import { buildLoveFactSheet } from "@/libs/zi-wei-dou-shu/calculators/love-fortune-facts";
 import type {
   LoveFactSheet,
   LoveTrait,
 } from "@/libs/zi-wei-dou-shu/calculators/love-fortune-facts";
+import { buildLoveSeasonTimelineV3 } from "@/libs/zi-wei-dou-shu/calculators/love-seasons-v3";
+import type { LoveSeasonV3Timeline } from "@/libs/zi-wei-dou-shu/calculators/love-seasons-v3";
 import type { ZiweiChart } from "@/libs/zi-wei-dou-shu/types";
 
 import {
@@ -27,7 +34,17 @@ import {
   formatTraitsKo,
 } from "./love-fact-format";
 import type { LoveGuest } from "./love-fact-format";
+import {
+  formatChartFactsKo,
+  formatNowTimingKo,
+  formatSkinshipAxesKo,
+  formatTimelineV3Ko,
+} from "./love-chart-format";
 import type { OutputValidatorOptions } from "./output-validator";
+import {
+  LOVE_FACTS_SYSTEM_PROMPT_KO,
+  loveFactsUserPromptKo,
+} from "./prompts/love-facts-ko";
 import { LOVE_SYSTEM_PROMPT_KO, loveUserPromptKo } from "./prompts/love-ko";
 import type { LoveFrame, LoveSectionKey } from "./prompts/love-ko";
 import { chatCompletion, parseJsonResponse } from "./provider";
@@ -258,14 +275,23 @@ const runSection = async (
   key: LoveSectionKey,
   sheet: LoveFactSheet,
   guest: LoveGuest,
-  messages: GeminiMessage[]
+  messages: GeminiMessage[],
+  factsMode = false
 ): Promise<SectionResult> => {
   const { parsed, response } = await completeWithViolationRetry<
     Record<string, unknown>
   >(messages, {
     language: "ko",
-    completion: { responseSchema: schemaFor(key, sheet) },
-    validator: loveValidatorFor(),
+    completion: {
+      responseSchema:
+        factsMode && key !== "love_places"
+          ? factsSchemaFor(key, sheet)
+          : schemaFor(key, sheet),
+    },
+    validator: {
+      ...loveValidatorFor(),
+      ...(factsMode ? { skipKeys: ["basis"] } : {}),
+    },
     label: `love:${key}`,
   });
   return { parsed, messages, response };
@@ -315,6 +341,78 @@ const requestSection = (
 };
 
 // ------------------------------------------------------------
+// 실험: 명반 사실 해석 방식. 엔진은 별·자리·성질만 넘기고 모델이 엮어 해석한다.
+// basis(쓴 사실 번호)를 맨 앞에 두어 사실을 먼저 고르고 쓰게 한다.
+// ------------------------------------------------------------
+
+const factsSchemaFor = (
+  key: LoveSectionKey,
+  sheet: LoveFactSheet
+): GeminiResponseSchema => {
+  const base = schemaFor(key, sheet);
+  const extra: Record<string, GeminiSchemaProperty> =
+    key === "love_conflict" ? { cardName: STRING } : {};
+  return {
+    ...base,
+    properties: {
+      basis: { type: "array", items: STRING },
+      ...extra,
+      ...base.properties,
+    },
+    required: ["basis", ...Object.keys(extra), ...(base.required ?? [])],
+  };
+};
+
+const FACT_GROUPS: Record<LoveSectionKey, readonly ChartFactGroup[]> = {
+  love_partner: ["partner", "flying", "self"],
+  love_us: ["partner", "flying"],
+  love_seasons: [],
+  love_places: [],
+  love_some: ["self", "inner", "peach"],
+  love_skinship: ["peach", "self"],
+  love_conflict: ["conflict", "self", "partner"],
+  love_manual: ["self", "inner", "partner"],
+  love_prescription: ["self", "conflict"],
+};
+
+export interface LoveFactsContext {
+  facts: ChartFact[];
+  timeline: LoveSeasonV3Timeline;
+}
+
+const requestFactsSection = (
+  key: LoveSectionKey,
+  sheet: LoveFactSheet,
+  guest: LoveGuest,
+  picked: PickedPlace[],
+  ctx: LoveFactsContext
+): Promise<SectionResult> => {
+  if (key === "love_places") return requestSection(key, sheet, guest, picked);
+  const groups = FACT_GROUPS[key];
+  const user = [
+    formatGuestKo(guest),
+    ...(groups.length ? [formatChartFactsKo(ctx.facts, groups)] : []),
+    ...(key === "love_seasons"
+      ? [formatTimelineV3Ko(ctx.timeline, guest)]
+      : []),
+    ...(key === "love_prescription" ? [formatNowTimingKo(ctx.timeline)] : []),
+    ...(key === "love_skinship" ? [formatSkinshipAxesKo(sheet)] : []),
+    "---",
+    loveFactsUserPromptKo(key, loveFrameOf(guest)),
+  ].join("\n\n");
+  return runSection(
+    key,
+    sheet,
+    guest,
+    [
+      { role: "system", content: LOVE_FACTS_SYSTEM_PROMPT_KO },
+      { role: "user", content: user },
+    ],
+    true
+  );
+};
+
+// ------------------------------------------------------------
 // 섹션 사이 반복 검사. 섹션을 병렬로 만들어 서로를 못 보니, 다 만든 뒤
 // 어절 3개짜리 구절이 앞 섹션과 겹치면 그 섹션만 다시 쓰게 한다.
 // ------------------------------------------------------------
@@ -331,7 +429,7 @@ const collectText = (value: unknown, skip: ReadonlySet<string>): string[] => {
 };
 
 /** 숫자·연도처럼 엔진이 정해 겹쳐도 되는 칸은 빼고 본다 */
-const SKIP_KEYS = new Set(["year", "timing", "moment", "stage"]);
+const SKIP_KEYS = new Set(["year", "timing", "moment", "stage", "basis"]);
 
 const phrasesOf = (parsed: unknown): Set<string> => {
   const out = new Set<string>();
@@ -645,6 +743,7 @@ const COHERENCE_LABEL: Record<string, string> = {
   firstDate: "상대 프로필: 첫 데이트",
   withMe: "상대 프로필: 나랑 있을 때",
   item: "항목",
+  cardName: "싸울 때 꺼내는 카드 이름 (섹션 맨 위 배지)",
   stage: "소제목",
   moment: "소제목",
   timing: "소제목",
@@ -737,6 +836,8 @@ export interface LoveInterpretation {
     first: Partial<Record<LoveSectionKey, string[]>>;
     remaining: Partial<Record<LoveSectionKey, string[]>>;
   };
+  /** 실험(사실 해석 방식)일 때만: 넘긴 명반 사실과 대운 우선 시기 */
+  factsContext?: LoveFactsContext;
 }
 
 export const buildLoveSheet = (chart: ZiweiChart, now: number): LoveFactSheet =>
@@ -746,12 +847,52 @@ export const buildLoveSheet = (chart: ZiweiChart, now: number): LoveFactSheet =>
     dayun: calculateDayun(chart),
   });
 
+export interface LoveGenerateOptions {
+  /** "facts": 명반 사실 해석 방식 + 대운 우선 시기 (실험) */
+  engine?: "v2" | "facts";
+}
+
+/** 사실 방식의 시기를 v2 타임라인 모양으로 옮긴다 (스키마의 시즌 칸 수가 여기서 나온다) */
+const withV3Timeline = (
+  sheet: LoveFactSheet,
+  timeline: LoveSeasonV3Timeline
+): LoveFactSheet => ({
+  ...sheet,
+  timeline: {
+    ...sheet.timeline,
+    years: timeline.years.map((y) => ({
+      year: y.year,
+      age: y.age,
+      kind: y.kind === "rest" ? "rest" : y.kind === "none" ? "none" : "season",
+      stars: y.stars,
+      mature: y.mature,
+      reasons: [],
+    })),
+  },
+});
+
 export const generateLoveInterpretation = async (
   chart: ZiweiChart,
   guest: LoveGuest,
-  now: number = Date.now()
+  now: number = Date.now(),
+  options: LoveGenerateOptions = {}
 ): Promise<LoveInterpretation> => {
-  const sheet = buildLoveSheet(chart, now);
+  const factsMode = options.engine === "facts";
+  const factsContext: LoveFactsContext | undefined = factsMode
+    ? {
+        facts: buildLoveChartFacts(chart).facts,
+        timeline: buildLoveSeasonTimelineV3(
+          chart,
+          calculateDayun(chart),
+          Number(chart.input.birthDate.slice(0, 4)),
+          now
+        ),
+      }
+    : undefined;
+  const baseSheet = buildLoveSheet(chart, now);
+  const sheet = factsContext
+    ? withV3Timeline(baseSheet, factsContext.timeline)
+    : baseSheet;
   const frame = loveFrameOf(guest);
   const order = loveSectionsFor(frame);
   const seed = loveMapSeedOf(chart.input);
@@ -759,7 +900,11 @@ export const generateLoveInterpretation = async (
   const picked = pickLovePlaces(sheet.places, region, seed);
 
   const results = await Promise.all(
-    order.map((key) => requestSection(key, sheet, guest, picked))
+    order.map((key) =>
+      factsContext
+        ? requestFactsSection(key, sheet, guest, picked, factsContext)
+        : requestSection(key, sheet, guest, picked)
+    )
   );
   const byKey: Partial<Record<LoveSectionKey, SectionResult>> =
     Object.fromEntries(order.map((key, i) => [key, results[i]]));
@@ -779,11 +924,17 @@ export const generateLoveInterpretation = async (
     retryKeys.map((key) => {
       const prev = byKey[key];
       if (!prev) return Promise.resolve(undefined);
-      return runSection(key, sheet, guest, [
-        ...prev.messages,
-        { role: "assistant", content: prev.response },
-        { role: "user", content: feedbackFor(key) ?? "" },
-      ]);
+      return runSection(
+        key,
+        sheet,
+        guest,
+        [
+          ...prev.messages,
+          { role: "assistant", content: prev.response },
+          { role: "user", content: feedbackFor(key) ?? "" },
+        ],
+        factsMode
+      );
     })
   );
   retryKeys.forEach((key, i) => {
@@ -798,5 +949,6 @@ export const generateLoveInterpretation = async (
     map: { region, places: picked },
     sections: parsedOf(),
     repeats: { first, remaining },
+    ...(factsContext ? { factsContext } : {}),
   };
 };
