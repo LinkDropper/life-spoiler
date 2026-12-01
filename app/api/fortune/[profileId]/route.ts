@@ -5,7 +5,8 @@ import {
   resolveTargetYear,
 } from "@/libs/fortune/yearly-editions";
 import { createServerClient } from "@/libs/supabase/client";
-import { getFortune } from "@/libs/supabase/fortune";
+import { getFortune, updateFortunePaidAt } from "@/libs/supabase/fortune";
+import { hasFreeAccess } from "@/libs/supabase/fortune-access";
 import type { FortuneType } from "@/libs/supabase/fortune";
 import type { Database, ProfileRow } from "@/libs/supabase/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -59,6 +60,18 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
     // 공유 링크는 결제(또는 무료 이용권으로 paid_at이 찍힌) 결과만 보여 준다.
     // 예고편 단계에서 저장된 본편을 공유 URL로 열어 보는 것을 막는다.
+    // 프로모션 코드 이용권은 profile_free_access만 만들고 paid_at은 본편을 열 때
+    // 찍힌다. 그 전에 공유된 링크도 열리도록 여기서도 이용권을 보고 paid_at을 찍는다
+    // (payment-status API와 같은 규칙).
+    if (
+      fortune &&
+      !fortune.paid_at &&
+      (await hasFreeAccess(profileId, fortuneType)) &&
+      (await updateFortunePaidAt(profileId, fortuneType, year))
+    ) {
+      fortune.paid_at = new Date().toISOString();
+    }
+
     if (!fortune || !fortune.paid_at) {
       return NextResponse.json(
         { success: false, error: "운세 데이터를 찾을 수 없습니다." },
