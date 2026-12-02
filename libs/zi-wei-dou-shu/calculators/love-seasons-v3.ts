@@ -5,6 +5,7 @@ import type { DayunPeriod, DayunResult } from "./dayun";
 import { PALACE_ROLE } from "./love-chart-facts";
 import { calculateTianyao, calculateXianchi } from "./love-fortune-facts";
 import { currentLunarYear } from "./love-seasons";
+import type { LoveSeasonReason } from "./love-seasons";
 import { calculateHongluan, calculateTianxi } from "./minor-stars";
 import { getYearStemBranch } from "./yearly";
 
@@ -51,6 +52,8 @@ export interface SeasonBasis {
   /** 별·궁 이름 없는 쉬운 말 (프롬프트용) */
   plain: string;
   point: number;
+  /** 화면 근거 문구 코드 (v2와 같은 코드·번역을 쓴다). 맞는 문구가 없으면 비움 */
+  code?: LoveSeasonReason;
 }
 
 export interface DayunClimate {
@@ -220,8 +223,12 @@ export const scoreLoveYearV3 = (
   const age = year - birthYear + 1;
   const { stem, branch } = getYearStemBranch(year);
   const basis: SeasonBasis[] = [];
-  const push = (point: number, text: string, plain: string) =>
-    basis.push({ point, text, plain });
+  const push = (
+    point: number,
+    text: string,
+    plain: string,
+    code?: LoveSeasonReason
+  ) => basis.push({ point, text, plain, ...(code ? { code } : {}) });
 
   const natalMing = chart.palaces.find((p) => p.name === "명궁")!;
   const natalSpouse = chart.palaces.find((p) => p.name === "부처궁")!;
@@ -258,7 +265,8 @@ export const scoreLoveYearV3 = (
     push(
       1.5,
       `그해 명궁·부처궁이 본명 ${metRighteous.join("·")} 자리(${where})를 지남`,
-      `그해 운이 정식 인연의 별이 있는 ${role}를 지나요. 그 자리의 일로 인연이 와요`
+      `그해 운이 정식 인연의 별이 있는 ${role}를 지나요. 그 자리의 일로 인연이 와요`,
+      "hongluanOnSpouse"
     );
   }
   const metSide = ["천요", "함지"].filter((s) =>
@@ -271,7 +279,8 @@ export const scoreLoveYearV3 = (
     push(
       1,
       `그해 명궁·부처궁에 ${[...metSide, ...peachMain].join("·")}`,
-      "그해 운이 끌림의 별이 있는 자리를 지나요"
+      "그해 운이 끌림의 별이 있는 자리를 지나요",
+      peachMain.length ? "peachStarInYear" : undefined
     );
   }
 
@@ -291,13 +300,15 @@ export const scoreLoveYearV3 = (
     push(
       2,
       `유년 ${toSpouse.map(([s]) => s).join("·")}가 본명·대운 부처궁에 듦`,
-      "그해 정식 인연의 별이 연애 자리로 들어와요"
+      "그해 정식 인연의 별이 연애 자리로 들어와요",
+      "yearPeachOnLove"
     );
   } else if (toMing.length) {
     push(
       1,
       `유년 ${toMing.map(([s]) => s).join("·")}가 본명·대운 명궁에 듦`,
-      "그해 인연의 별이 내 자리로 들어와 눈에 잘 띄어요"
+      "그해 인연의 별이 내 자리로 들어와 눈에 잘 띄어요",
+      "sihuaToMing"
     );
   }
   if (loveSpots.has(calculateXianchi(branch))) {
@@ -326,7 +337,8 @@ export const scoreLoveYearV3 = (
     push(
       2,
       `유년 화록(${fly.화록.star})이 연인 자리에`,
-      "그해 연애 쪽 일이 잘 풀려요"
+      "그해 연애 쪽 일이 잘 풀려요",
+      "sihuaLuToSpouse"
     );
   } else if (
     fly.화록.palace &&
@@ -335,21 +347,24 @@ export const scoreLoveYearV3 = (
     push(
       1,
       `유년 화록(${fly.화록.star})이 명궁에`,
-      "그해 내 매력이 눈에 잘 띄어요"
+      "그해 내 매력이 눈에 잘 띄어요",
+      "sihuaToMing"
     );
   }
   if (fly.화권.palace && spouseSpots.has(fly.화권.palace.branch)) {
     push(
       1,
       `유년 화권(${fly.화권.star})이 연인 자리에`,
-      "그해 연애에서 내가 먼저 이끌게 돼요"
+      "그해 연애에서 내가 먼저 이끌게 돼요",
+      "sihuaQuanToSpouse"
     );
   }
   if (fly.화과.palace && spouseSpots.has(fly.화과.palace.branch)) {
     push(
       1,
       `유년 화과(${fly.화과.star})가 연인 자리에`,
-      "그해 연애가 주변에 좋게 알려져요"
+      "그해 연애가 주변에 좋게 알려져요",
+      "sihuaKeToSpouse"
     );
   }
 
@@ -358,7 +373,8 @@ export const scoreLoveYearV3 = (
     push(
       1,
       "유년 지지가 본명·대운 부처궁",
-      "그해 운이 연애 자리를 곧장 비춰요"
+      "그해 운이 연애 자리를 곧장 비춰요",
+      "yearOnSpouse"
     );
   }
 
@@ -370,7 +386,8 @@ export const scoreLoveYearV3 = (
       ? "연애 운이 강한 10년 안이에요"
       : climate.level === "weak"
         ? "연애 운이 약한 10년 안이에요"
-        : "연애 운이 보통인 10년 안이에요"
+        : "연애 운이 보통인 10년 안이에요",
+    climate.level === "strong" ? "dayunSihuaToSpouse" : undefined
   );
 
   const score = basis.reduce((sum, b) => sum + b.point, 0);

@@ -353,7 +353,7 @@ const factsSchemaFor = (
 ): GeminiResponseSchema => {
   const base = schemaFor(key, sheet);
   const extra: Record<string, GeminiSchemaProperty> =
-    key === "love_conflict" ? { cardName: STRING } : {};
+    key === "love_conflict" ? { cardName: STRING, cardWord: STRING } : {};
   return {
     ...base,
     properties: {
@@ -746,6 +746,7 @@ const COHERENCE_LABEL: Record<string, string> = {
   withMe: "상대 프로필: 나랑 있을 때",
   item: "항목",
   cardName: "싸울 때 꺼내는 카드 이름 (섹션 맨 위 배지)",
+  cardWord: "카드 앞면 낱말 (카드 그림 안)",
   stage: "소제목",
   moment: "소제목",
   timing: "소제목",
@@ -876,7 +877,11 @@ const withV3Timeline = (
       kind: y.kind === "rest" ? "rest" : y.kind === "none" ? "none" : "season",
       stars: y.stars,
       mature: y.mature,
-      reasons: [],
+      // 화면은 첫 근거만 보여 준다: 점수가 큰 근거부터
+      reasons: [...y.basis]
+        .filter((b) => b.point > 0 && b.code)
+        .sort((a, b) => b.point - a.point)
+        .flatMap((b) => (b.code ? [b.code] : [])),
     })),
   },
 });
