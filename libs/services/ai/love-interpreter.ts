@@ -34,6 +34,8 @@ import {
   formatTraitsKo,
 } from "./love-fact-format";
 import type { LoveGuest } from "./love-fact-format";
+import { polishLoveSections } from "./love-polish";
+import type { PolishEdit } from "./love-polish";
 import {
   formatChartFactsKo,
   formatNowTimingKo,
@@ -838,6 +840,12 @@ export interface LoveInterpretation {
   };
   /** 실험(사실 해석 방식)일 때만: 넘긴 명반 사실과 대운 우선 시기 */
   factsContext?: LoveFactsContext;
+  /** 편집 단계를 켰을 때만: 편집 전 초안과 편집 목록 */
+  polish?: {
+    draft: Partial<Record<LoveSectionKey, Record<string, unknown>>>;
+    edits: PolishEdit[];
+    picked: Partial<Record<LoveSectionKey, number>>;
+  };
 }
 
 export const buildLoveSheet = (chart: ZiweiChart, now: number): LoveFactSheet =>
@@ -850,6 +858,8 @@ export const buildLoveSheet = (chart: ZiweiChart, now: number): LoveFactSheet =>
 export interface LoveGenerateOptions {
   /** "facts": 명반 사실 해석 방식 + 대운 우선 시기 (실험) */
   engine?: "v2" | "facts";
+  /** 생성 뒤 편집 단계: 기계 티가 나는 구간만 찾아 고친다 (실험, love-polish.ts) */
+  polish?: boolean;
 }
 
 /** 사실 방식의 시기를 v2 타임라인 모양으로 옮긴다 (스키마의 시즌 칸 수가 여기서 나온다) */
@@ -942,12 +952,24 @@ export const generateLoveInterpretation = async (
     if (result) byKey[key] = result;
   });
   const remaining = findRepeats(order, parsedOf(), sheet);
+  const draft = parsedOf();
+  const polished = options.polish
+    ? await polishLoveSections(draft, {
+        ...loveValidatorFor(),
+        skipKeys: ["basis"],
+      })
+    : undefined;
 
   return {
     sheet,
     frame,
     map: { region, places: picked },
-    sections: parsedOf(),
+    sections: polished?.sections ?? draft,
+    ...(polished
+      ? {
+          polish: { draft, edits: polished.edits, picked: polished.picked },
+        }
+      : {}),
     repeats: { first, remaining },
     ...(factsContext ? { factsContext } : {}),
   };
