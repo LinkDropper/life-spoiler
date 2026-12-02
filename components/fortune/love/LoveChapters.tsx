@@ -817,12 +817,14 @@ export const LoveMeChapter = ({ name, sheet, frame, sections }: MeProps) => {
         </span>
         <div className={styles.cardRow}>
           <div className={styles.playCard} aria-hidden="true">
-            {sheet.conflict.card}
+            {str(conflict.cardWord) || sheet.conflict.card}
           </div>
           <div className={styles.cardText}>
             <span className={styles.caption}>{t("conflictMine")}</span>
             <h3 className={styles.actTitle}>{str(conflict.judgment)}</h3>
-            <span className={styles.caption}>{sheet.conflict.label}</span>
+            <span className={styles.caption}>
+              {str(conflict.cardName) || sheet.conflict.label}
+            </span>
           </div>
         </div>
         <SubSectionList

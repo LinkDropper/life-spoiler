@@ -144,7 +144,9 @@ export async function POST(request: NextRequest) {
           : {}),
         currentYear: currentYearKst(),
       },
-      now
+      now,
+      // 명반 사실 해석 + 대운 우선 시기 + 생성 뒤 편집 (PR #252)
+      { engine: "facts", polish: true }
     );
     // 사진은 솔로만 (연애 중·기혼에게 "운명의 상대" 얼굴을 보여 주지 않는다, v2 §3-A).
     // 상대 성별은 프로필 성별의 반대(D3). 같은 프로필이면 저장한 한 장을 계속 쓴다.
