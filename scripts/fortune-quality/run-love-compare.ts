@@ -52,7 +52,7 @@ const [, , name = "compare", list = "a:facts"] = process.argv;
 const dir = join(tmpdir(), "love-eval", name);
 mkdirSync(dir, { recursive: true });
 
-const run = async (id: string, engine: "v2" | "facts") => {
+const run = async (id: string, engine: "v2" | "facts" | "polish") => {
   const c = CASES[id];
   const chart = generateZiweiChart({
     name: id,
@@ -71,9 +71,17 @@ const run = async (id: string, engine: "v2" | "facts") => {
       currentYear: 2026,
     },
     Date.now(),
-    { engine }
+    // polish: 사실 해석 방식 + 편집 단계
+    engine === "polish" ? { engine: "facts", polish: true } : { engine }
   );
   const seconds = (Date.now() - started) / 1000;
+  const coherenceDraft = result.polish
+    ? await judgeLoveCoherence(
+        result.polish.draft,
+        result.sheet,
+        result.map.places
+      )
+    : undefined;
   const coherence = await judgeLoveCoherence(
     result.sections,
     result.sheet,
@@ -81,7 +89,11 @@ const run = async (id: string, engine: "v2" | "facts") => {
   );
   writeFileSync(
     join(dir, `${id}-${engine}.json`),
-    JSON.stringify({ id, engine, case: c, seconds, coherence, result }, null, 2)
+    JSON.stringify(
+      { id, engine, case: c, seconds, coherenceDraft, coherence, result },
+      null,
+      2
+    )
   );
   console.log(
     id,
@@ -98,7 +110,7 @@ const run = async (id: string, engine: "v2" | "facts") => {
 Promise.all(
   list.split(",").map((x) => {
     const [id, engine] = x.split(":");
-    return run(id, engine as "v2" | "facts");
+    return run(id, engine as "v2" | "facts" | "polish");
   })
 ).catch((e: unknown) => {
   console.error(e);
